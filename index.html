@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316">
+<title>Studio Et si</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : régie de production d'une chaîne, dense et calme
+   IDEA la grille de diffusion d'une régie TV : 15 créneaux de 18 h, remplis ou vides
+   PICTURE la réserve des 15 prochains jours en grands créneaux, puis la courbe des abonnés
+   COLOUR graphite #121316, surfaces #1b1d21, encre #f2f1ee, rouge « antenne » #ff4438 (la casquette de Léo), vert #3ecf8e pour ce qui pousse, orange #ffa23a pour les alertes
+   TYPE Archivo 800 pour titres et chiffres, Inter pour le texte
+   LAYOUT laptop : barre latérale + contenu 1240px ; téléphone : en-tête, contenu, barre d'onglets en bas */
+:root{color-scheme:dark;--bg:#121316;--s1:#1b1d21;--s2:#24272c;--line:#30333a;--ink:#f2f1ee;--mute:#a3a6ad;--red:#ff4438;--green:#3ecf8e;--orange:#ffa23a;--blue:#6aa8ff;--r:14px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.05;text-wrap:balance}
+h2{font-size:20px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;background:var(--s1);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font:800 18px Archivo,sans-serif}
+.brand svg{width:30px;height:30px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer;text-align:left;font-weight:500}
+.nav svg{width:20px;height:20px;flex:none}
+.nav:hover{background:var(--s2);color:var(--ink)}
+.nav[aria-current=page]{background:var(--s2);color:var(--ink)}
+.nav[aria-current=page] svg{color:var(--red)}
+.nav .badge{margin-left:auto}
+.main{padding:24px max(4vw,16px) 40px;max-width:1240px;width:100%}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border-radius:99px;background:var(--s2);color:var(--mute);font-size:13px;font-weight:500;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.on .dot{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 25%,transparent)}
+.busy .dot{background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.busy .dot{animation:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#4a4e57}
+.btn svg{width:18px;height:18px}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:none}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .l{color:var(--mute);font-size:13px}
+.kpi .num{font-size:clamp(24px,3vw,30px);font-weight:800;line-height:1.15;white-space:nowrap}
+.kpi .d{font-size:13px;white-space:nowrap}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--orange)}
+.mute{color:var(--mute)}
+.section{margin-top:28px}
+.section>.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.section>.head .spacer{flex:1}
+/* la grille de diffusion */
+.slots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin-top:14px}
+.slot{aspect-ratio:9/16;border-radius:8px;background:var(--s2);border:1px dashed #3a3e46;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:6px}
+.slot.full{border:0;background:linear-gradient(160deg,#ff6a3d,#c8102e 60%,#6b0a1a)}
+.slot.full.v1{background:linear-gradient(160deg,#3ecf8e,#14805a 60%,#0b3d2c)}
+.slot.full.v2{background:linear-gradient(160deg,#ffb347,#e2701b 60%,#6e3209)}
+.slot.full.v3{background:linear-gradient(160deg,#6aa8ff,#2f5fd0 60%,#14275a)}
+.slot.prod{border:1px solid var(--red);background:color-mix(in srgb,var(--red) 14%,var(--s2))}
+.slot.rej{border:1px solid var(--orange)}
+.slot .day{font:700 12px Archivo,sans-serif;color:#fff;text-shadow:0 1px 2px #0008}
+.slot .wd{font-size:11px;color:#fffc}
+.slot:not(.full) .day{color:var(--mute);text-shadow:none}
+.slot:not(.full) .wd{color:var(--mute)}
+.slot .cube{position:absolute;top:10px;left:50%;width:44%;aspect-ratio:1;transform:translateX(-50%);opacity:.9}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;height:220px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13px}
+.bar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .track{grid-column:1/-1;height:8px;border-radius:9px;background:var(--s2);overflow:hidden;margin-top:-4px}
+.bar .fill{height:100%;border-radius:9px;background:var(--red)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* listes */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer;font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip b{font-weight:700;margin-left:6px}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.item .txt{font-weight:500;overflow-wrap:anywhere}
+.item .meta{font-size:13px;color:var(--mute);margin-top:2px}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--s2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mute)}
+.ic svg{width:18px;height:18px}
+.ic:hover{color:var(--ink)}
+.ic.ok:hover{color:var(--green);border-color:var(--green)}
+.ic.no:hover{color:var(--red);border-color:var(--red)}
+.ic.star[aria-pressed=true]{color:var(--orange);border-color:var(--orange)}
+.badge{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--s2);color:var(--mute);white-space:nowrap}
+.b-proposee{color:var(--blue)}.b-approuvee{color:var(--green)}.b-en_cours{color:var(--red)}.b-programmee{color:var(--ink);background:#33363d}.b-ecartee,.b-rejetee{color:var(--orange)}.b-a_refaire{color:var(--orange)}
+.b-ok{color:var(--green)}.b-erreur,.b-controle_echoue{color:var(--red)}.b-arretee,.b-test{color:var(--orange)}
+.date{font:800 20px/1 Archivo,sans-serif;text-align:center;min-width:52px}
+.date small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.add{display:flex;gap:8px;margin-top:14px}
+.add input{flex:1}
+input[type=text],input[type=number],input[type=time],select,textarea{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;width:100%}
+textarea{padding:10px 12px;min-height:80px;resize:vertical}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+/* production */
+.live{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.state{font:800 clamp(24px,3vw,32px)/1.1 Archivo,sans-serif}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:16px}
+.step{font-size:12px;color:var(--mute);text-align:center}
+.step i{display:block;height:6px;border-radius:9px;background:var(--s2);margin-bottom:6px;overflow:hidden;position:relative}
+.step.done i{background:var(--green)}
+.step.cur i{background:var(--s2)}
+.step.cur i b{position:absolute;inset:0 auto 0 0;background:var(--red)}
+.step.cur{color:var(--ink);font-weight:600}
+.cmds{display:grid;gap:10px;align-content:start}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:500;font-size:13px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+/* réglages */
+.form{display:grid;gap:16px;max-width:640px}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field .help{font-size:13px;color:var(--mute);margin-top:4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.check{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+/* écran de connexion */
+.setup{max-width:560px;margin:8vh auto;padding:0 16px}
+.setup .panel{display:grid;gap:16px;margin-top:20px}
+/* tab bar téléphone, toast, dialogue */
+.tabbar{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);color:var(--ink);padding:22px;max-width:min(440px,calc(100% - 32px))}
+dialog::backdrop{background:#000a}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.demo{background:color-mix(in srgb,var(--orange) 16%,var(--s1));border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px}
+@media(max-width:1000px){.slots{grid-template-columns:repeat(8,minmax(0,1fr))}.live{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.main{padding:16px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--s1) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar .nav{flex-direction:column;gap:2px;min-height:52px;padding:4px 0;font-size:11px;justify-content:center;text-align:center;position:relative}
+.tabbar .nav .badge{position:absolute;top:2px;right:calc(50% - 26px);min-height:18px;padding:0 5px;font-size:11px;background:var(--red);color:#fff}
+.g2{grid-template-columns:minmax(0,1fr)}
+.slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+.item{grid-template-columns:minmax(0,1fr);gap:10px}
+.item .acts{justify-content:flex-start}
+.item .date{text-align:left}
+.top h1{font-size:28px}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td.n{text-align:right}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgP" class="mute"></p><div class="row"><button class="btn ghost" value="non" id="dlgNo">Annuler</button><button class="btn red" id="dlgYes">Confirmer</button></div></dialog>
+<script>
+{
+// ---------- utilitaires ----------
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+const store = {get(k, d) { try { return JSON.parse(localStorage.getItem('etsi.' + k)) ?? d } catch { return d } },
+               set(k, v) { try { localStorage.setItem('etsi.' + k, JSON.stringify(v)) } catch {} }};
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x };
+const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const jourCourt = s => { const d = new Date(s + 'T12:00'); return isNaN(d) ? s : `${d.getDate()} ${MOIS[d.getMonth()]}` };
+const nf = n => Number(n || 0).toLocaleString('fr-FR', {maximumFractionDigits: 1});
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n };
+const ICON = {
+  dash: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 9h8V3h-8z"/>',
+  idea: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  prod: '<path d="M4 20h16M6 16l4-9 4 6 3-4 3 7"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7"/>', no: '<path d="M6 6l12 12M18 6L6 18"/>',
+  star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>', play: '<path d="M7 4v16l13-8z"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', plus: '<path d="M12 5v14M5 12h14"/>'
+};
+const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const CUBE = '<svg class="cube" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l14 8v16l-14 8-14-8V12z" fill="#fff3"/><path d="M20 4l14 8-14 8-14-8z" fill="#fff6"/><path d="M20 20v16l14-8V12z" fill="#0002"/></svg>';
+const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l15 8.5v17L20 37 5 28.5v-17z" fill="#ff4438"/><path d="M20 3l15 8.5L20 20 5 11.5z" fill="#ff7a6e"/><path d="M20 20v17l15-8.5v-17z" fill="#c8102e"/></svg>';
+let toastT;
+const toast = m => { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t) } t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600) };
+const confirmer = (titre, texte) => new Promise(res => {
+  const d = $('#dlg'); $('#dlgT').textContent = titre; $('#dlgP').textContent = texte;
+  const fin = v => { d.close(); res(v) };
+  $('#dlgYes').onclick = () => fin(true); $('#dlgNo').onclick = () => fin(false); d.oncancel = () => res(false);
+  d.showModal();
+});
+
+// ---------- données : Google Sheet (réel) ou démo ----------
+const TABS = {idees: "'Idées'!A2:F", prod: "'Production'!A2:G", videos: "'Vidéos'!A2:J", chaine: "'Chaîne'!A2:D", reglages: "'Réglages'!A2:C", pilotage: "'Pilotage'!A2:B"};
+const CHAMPS = ['id', 'idee', 'statut', 'date', 'id_youtube', 'priorite'];
+const STEPS = ['script', 'voix', 'images', 'montage', 'controle', 'publication'];
+let D = null;          // données chargées
+let api = null;        // backend
+
+function parse(raw) {
+  const idees = (raw.idees || []).map((v, i) => { const o = {_l: i + 2}; CHAMPS.forEach((c, k) => o[c] = String(v[k] ?? '')); return o }).filter(o => o.id && o.idee);
+  const reglages = (raw.reglages || []).map((v, i) => ({cle: String(v[0] ?? ''), valeur: v[1] ?? '', desc: v[2] ?? '', _l: i + 2})).filter(r => r.cle);
+  const pilotage = {}; (raw.pilotage || []).forEach((v, i) => { if (v[0]) pilotage[v[0]] = {v: v[1] ?? '', _l: i + 2} });
+  return {idees, reglages, pilotage, prod: raw.prod || [], videos: raw.videos || [], chaine: raw.chaine || []};
+}
+
+function google(cfg) {
+  let token = store.get('token'), client = null;
+  const base = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(cfg.sheetId)}/values`;
+  const scope = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/youtube';
+  const loadGis = () => new Promise((ok, ko) => { if (window.google?.accounts) return ok();
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => ko(new Error('Connexion Google indisponible ici')); document.head.append(s) });
+  const valide = () => token && token.exp > Date.now() + 60000;
+  async function auth(interactive) {
+    if (valide()) return token.t;
+    // hors d'un appui sur un bouton, le navigateur bloque la fenêtre Google : on demande à l'utilisateur
+    if (!interactive) throw new Error('Session Google expirée : touche « Reconnecter »');
+    await loadGis();
+    return new Promise((ok, ko) => {
+      client = client || google.accounts.oauth2.initTokenClient({client_id: cfg.clientId, scope, callback: () => {}});
+      client.callback = r => { if (r.error) return ko(new Error(r.error)); token = {t: r.access_token, exp: Date.now() + r.expires_in * 1000}; store.set('token', token); store.set('deja', true); ok(token.t) };
+      client.requestAccessToken({prompt: store.get('deja') ? '' : 'consent'});
+    });
+  }
+  async function call(url, opt = {}) {
+    for (let essai = 0; essai < 2; essai++) {
+      const t = await auth(false);
+      const r = await fetch(url, {...opt, headers: {Authorization: 'Bearer ' + t, 'Content-Type': 'application/json'}});
+      if (r.status === 401) { token = null; store.set('token', null); continue }
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error?.message || 'Erreur ' + r.status);
+      return r.json();
+    }
+    throw new Error('Session Google expirée');
+  }
+  const put = (range, values) => call(`${base}/${encodeURIComponent(range)}?valueInputOption=RAW`, {method: 'PUT', body: JSON.stringify({values})});
+  return {
+    demo: false, auth, expire: () => !valide(),
+    async load() {
+      const q = Object.values(TABS).map(r => 'ranges=' + encodeURIComponent(r)).join('&');
+      const r = await call(`${base}:batchGet?${q}&valueRenderOption=UNFORMATTED_VALUE`);
+      const raw = {}; Object.keys(TABS).forEach((k, i) => raw[k] = r.valueRanges[i].values || []);
+      return parse(raw);
+    },
+    saveIdee: o => put(`'Idées'!A${o._l}:F${o._l}`, [CHAMPS.map(c => o[c])]),
+    addIdee: o => call(`${base}/${encodeURIComponent("'Idées'!A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, {method: 'POST', body: JSON.stringify({values: [CHAMPS.map(c => o[c])]})}),
+    saveReglage: r => put(`'Réglages'!B${r._l}`, [[r.valeur]]),
+    commande: (c, l) => put(`'Pilotage'!B${l}`, [[c]]),
+    // la vidéo repasse en privé, sans date : rien n'est supprimé, tu peux la republier depuis YouTube Studio
+    retirerVideo: id => call('https://www.googleapis.com/youtube/v3/videos?part=status', {method: 'PUT', body: JSON.stringify({id, status: {privacyStatus: 'private', selfDeclaredMadeForKids: false}})})
+  };
+}
+
+function demo() {
+  const IDEES = ["Et si la gravité s'inversait chaque jour à midi pile ?", 'Et si chaque humain mesurait 2 centimètres de haut ?', 'Et si les chats étaient aussi grands que des immeubles ?', 'Et si ta ville flottait sur le dos d\'une tortue géante ?', 'Et si on pouvait acheter du temps au supermarché ?', 'Et si la pluie tombait en bonbons une fois par semaine ?', 'Et si ta maison se déplaçait toute seule chaque nuit ?', "Et si l'océan disparaissait pendant une journée entière ?", 'Et si tous les objets se mettaient à parler en même temps ?', 'Et si la Lune était posée au milieu de ton village ?', 'Et si chaque pas te faisait grandir d\'un centimètre ?', "Et si l'école se passait sur le dos d'un dragon endormi ?", 'Et si les voitures roulaient sur les murs des immeubles ?', 'Et si ta ville était construite dans une baleine ?', "Et si l'argent poussait sur les arbres mais fanait en une heure ?", 'Et si le soleil se couchait toutes les dix minutes ?', 'Et si ton ombre partait vivre sa propre vie ?', 'Et si la neige était chaude comme du sable ?', 'Et si les fourmis étaient les maîtres de la planète ?', 'Et si les nuages étaient assez solides pour marcher dessus ?', 'Et si ta ville tournait sur elle-même comme un manège ?', 'Et si les trains volaient entre des îles dans le ciel ?', 'Et si les arbres marchaient pour chercher le soleil ?', 'Et si chaque porte menait à un pays au hasard ?', 'Et si les montagnes changeaient de place chaque matin ?', 'Et si les poissons nageaient dans l\'air ?', 'Et si ton lit était une île flottante ?', 'Et si les escaliers montaient à l\'infini ?'];
+  const today = new Date(); today.setHours(12);
+  const raw = {idees: [], prod: [], videos: [], chaine: [], pilotage: [], reglages: []};
+  let n = 0;
+  const statut = i => i < 12 ? 'programmee' : i < 14 ? 'en_cours' : i < 18 ? 'approuvee' : i === 18 ? 'ecartee' : 'proposee';
+  IDEES.forEach((t, i) => {
+    const s = statut(i); const d = s === 'programmee' ? iso(addDays(today, i - 7)) : s === 'en_cours' && i === 12 ? iso(addDays(today, 5)) : '';
+    const id = s === 'programmee' ? 'demo' + i : '';
+    raw.idees.push([++n, t, s, d, id, i === 15 ? 1 : 0]);
+    if (id) {
+      const age = 7 - i, vues = age > 0 ? Math.round(900 + 4200 / (1 + (i % 5)) + age * 260) : 0;
+      raw.videos.push([id, d, t, vues, Math.round(vues * .045), Math.round(vues * .006), age > 2 ? 38 + (i * 7) % 14 : '', age > 2 ? 64 + (i * 11) % 22 : '', age > 0 ? Math.round(vues / 140) : 0, 'https://youtu.be/' + id]);
+    }
+  });
+  let abo = 0;
+  for (let k = 30; k >= 0; k--) { abo += Math.round(4 + (30 - k) * 1.3 + (k % 4)); raw.chaine.push([iso(addDays(today, -k)), abo, abo * 46, Math.max(0, Math.min(12, 30 - k))]) }
+  const res = ['ok', 'ok', 'ok', 'erreur', 'ok', 'ok', 'controle_echoue', 'ok', 'ok', 'ok', 'ok', 'ok', 'arretee', 'ok'];
+  res.forEach((r, i) => raw.prod.push([iso(addDays(today, i - 13)) + ' 19:' + String(10 + i).padStart(2, '0'), iso(addDays(today, i - 6)), IDEES[i], r, r === 'ok' ? 16 + (i * 3) % 9 : 6 + i % 4, r === 'ok' ? 'publication' : r === 'erreur' ? 'images' : r === 'arretee' ? 'montage' : 'controle', r === 'erreur' ? 'ComfyUI ne répond pas' : r === 'controle_echoue' ? 'durée 71.3 s hors [40, 65]' : r === 'arretee' ? "arrêt demandé depuis l'appli" : '']));
+  raw.reglages = [['mode_publication', 'programme', ''], ['heure_publication', '18:00', ''], ['avance_jours', 15, ''], ['auto_approuver_si_vide', 'true', ''], ['voix', 'fr-FR-HenriNeural, fr-FR-RemyMultilingualNeural', ''], ['debit_voix', '+15%', ''], ['ia', 'claude', ''], ['claude_modele', 'sonnet', ''], ['volume_musique_db', -22, '']];
+  const now = () => { const d = new Date(); return iso(d) + ' ' + d.toTimeString().slice(0, 8) };
+  raw.pilotage = [['commande', ''], ['etat', 'production'], ['idee', IDEES[12]], ['etape', 'images'], ['progression', '9/24'], ['maj', now()], ['message', '']];
+  let data = parse(raw), sim = null;
+  const pil = (k, v) => data.pilotage[k].v = v;
+  // simulation du PC : avance d'une étape toutes les secondes
+  function simuler() {
+    clearInterval(sim); let step = STEPS.indexOf(data.pilotage.etape.v), img = parseInt(data.pilotage.progression.v) || 0;
+    sim = setInterval(() => {
+      pil('maj', now());
+      if (data.pilotage.commande.v === 'arreter') { pil('commande', ''); pil('etat', 'veille'); pil('etape', ''); pil('progression', ''); pil('message', 'Arrêt effectué'); clearInterval(sim); return api.onTick?.() }
+      if (STEPS[step] === 'images' && img < 24) { img += 3; pil('progression', Math.min(img, 24) + '/24') }
+      else if (step < STEPS.length - 1) { step++; img = 0; pil('etape', STEPS[step]); pil('progression', '') }
+      else {
+        const v = data.idees.find(o => o.statut === 'en_cours');
+        if (v) { v.statut = 'programmee'; v.id_youtube = 'demo' + v.id; data.videos.push([v.id_youtube, v.date, v.idee, 0, 0, 0, '', '', 0, '']); data.prod.push([now().slice(0, 16), v.date, v.idee, 'ok', 18.4, 'publication', '']) }
+        const next = data.idees.find(o => o.statut === 'en_cours') || data.idees.find(o => o.statut === 'approuvee');
+        if (next) { next.statut = 'en_cours'; next.date = next.date || prochainJourLibre(); step = 0; img = 0; pil('idee', next.idee); pil('etape', 'script') }
+        else { pil('etat', 'veille'); pil('etape', ''); pil('message', 'Réserve à jour'); clearInterval(sim) }
+      }
+      api.onTick?.();
+    }, 1000);
+  }
+  return {
+    demo: true, load: async () => data,
+    saveIdee: async () => {}, addIdee: async o => { o._l = data.idees.length + 2; data.idees.push(o) },
+    saveReglage: async () => {}, retirerVideo: async () => {},
+    commande: async c => {
+      pil('commande', c);
+      if (c === 'lancer') { pil('commande', ''); pil('etat', 'production'); const nx = data.idees.find(o => o.statut === 'en_cours') || data.idees.find(o => o.statut === 'approuvee'); if (nx) { nx.statut = 'en_cours'; nx.date = nx.date || prochainJourLibre(); pil('idee', nx.idee); pil('etape', 'script') } simuler() }
+      if (c === 'stats') { pil('commande', ''); pil('message', 'Stats à jour') }
+    },
+    start() { if (data.pilotage.etat.v === 'production') simuler() }
+  };
+}
+
+// ---------- dérivés ----------
+const reg = k => D.reglages.find(r => r.cle === k)?.valeur ?? '';
+function prochainJourLibre() {
+  const pris = new Set(D.idees.filter(o => ['programmee', 'en_cours'].includes(o.statut)).map(o => o.date));
+  let d = new Date(); if (d.getHours() >= parseInt(reg('heure_publication') || '18') - 1) d = addDays(d, 1);
+  while (pris.has(iso(d))) d = addDays(d, 1); return iso(d);
+}
+function pcEtat() {
+  const p = D.pilotage, maj = p.maj?.v ? new Date(String(p.maj.v).replace(' ', 'T')) : null;
+  const enLigne = maj && Date.now() - maj < 3 * 60000;
+  return {enLigne, prod: enLigne && p.etat?.v === 'production', maj, etape: p.etape?.v || '', prog: String(p.progression?.v || ''), idee: p.idee?.v || '', message: p.message?.v || '', commande: p.commande?.v || ''};
+}
+function reserve() {
+  const N = Math.max(1, parseInt(reg('avance_jours')) || 15), out = [];
+  let d = new Date(); if (d.getHours() >= parseInt(reg('heure_publication') || '18')) d = addDays(d, 1);
+  for (let i = 0; i < N; i++) {
+    const j = iso(addDays(d, i)), o = D.idees.find(x => x.date === j && ['programmee', 'en_cours'].includes(x.statut));
+    out.push({j, d: addDays(d, i), o});
+  }
+  return out;
+}
+
+// ---------- vues ----------
+const VUES = [['dash', 'Tableau de bord', 'dash'], ['idees', 'Idées', 'idea'], ['videos', 'Vidéos', 'video'], ['prod', 'Production', 'prod'], ['reglages', 'Réglages', 'gear']];
+let vue = VUES.some(v => v[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dash', filtre = store.get('filtre', 'proposee');
+
+function shell(contenu, titre, actions = '') {
+  const pc = pcEtat(), aValider = D.idees.filter(o => o.statut === 'proposee').length;
+  const navs = VUES.map(([k, l, i]) => `<button class="nav" data-vue="${k}" ${vue === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${k === 'idees' && aValider ? `<span class="badge">${aValider}</span>` : ''}</button>`).join('');
+  const pill = pc.prod ? `<span class="pill busy"><span class="dot"></span>PC en production</span>` : pc.enLigne ? `<span class="pill on"><span class="dot"></span>PC en ligne</span>` : `<span class="pill"><span class="dot"></span>PC éteint</span>`;
+  return `<div class="app"><nav class="side" aria-label="Sections"><div class="brand">${LOGO}Studio Et si</div>${navs}</nav>
+  <main class="main"><div class="top"><h1>${titre}</h1><span class="spacer"></span>${api.demo ? '<span class="demo">Mode démo : données d\'exemple</span>' : ''}${api.expire?.() ? '<button class="btn sm red" data-act="reco">Reconnecter</button>' : ''}${pill}${actions}</div>${contenu}</main>
+  <nav class="tabbar" aria-label="Sections">${navs}</nav></div>`;
+}
+
+function vueDash() {
+  const R = reserve(), pleins = R.filter(s => s.o?.statut === 'programmee').length;
+  const ch = D.chaine, abo = num(ch.at(-1)?.[1]), il7 = ch.filter(c => String(c[0]) <= iso(addDays(new Date(), -7))).at(-1), gain = il7 ? abo - num(il7[1]) : null;
+  const vids = D.videos.filter(v => num(v[3]) > 0), j30 = iso(addDays(new Date(), -30));
+  const pr = D.prod.filter(p => String(p[0]).slice(0, 10) >= j30), ok = pr.filter(p => p[3] === 'ok'), ko = pr.filter(p => ['erreur', 'controle_echoue'].includes(p[3]));
+  const pct = vids.filter(v => v[7] !== '').map(v => num(v[7])), moy = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const tmoy = moy(ok.map(p => num(p[4]))), pmoy = moy(pct), vues30 = vids.filter(v => String(v[1]) >= j30).reduce((s, v) => s + num(v[3]), 0);
+  const slots = R.map((s, i) => `<div class="slot ${s.o?.statut === 'programmee' ? 'full v' + (i % 4) : s.o ? 'prod' : ''}" title="${esc(s.o ? s.o.idee : 'Libre')}">${s.o?.statut === 'programmee' ? CUBE : ''}<span class="day">${s.d.getDate()}</span><span class="wd">${s.o && s.o.statut !== 'programmee' ? 'en cours' : JOURS[s.d.getDay()]}</span></div>`).join('');
+  const top = [...vids].sort((a, b) => num(b[3]) - num(a[3])).slice(0, 6), max = num(top[0]?.[3]) || 1;
+  const kpis = [['Abonnés', nf(abo), gain === null ? '' : `<span class="${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '+' : ''}${nf(gain)} en 7 jours</span>`],
+    ['Vues sur 30 jours', nf(vues30), `<span class="mute">${vids.length} vidéos en ligne</span>`],
+    ['% regardé en moyenne', pmoy === null ? '–' : nf(pmoy) + ' %', '<span class="mute">YouTube Analytics</span>'],
+    ['Réussite sur 30 jours', ok.length + ko.length ? Math.round(100 * ok.length / (ok.length + ko.length)) + ' %' : '–', ko.length ? `<span class="warn">${ko.length} échec${ko.length > 1 ? 's' : ''}</span>` : '<span class="up">aucun échec</span>'],
+    ['Temps par vidéo', tmoy === null ? '–' : nf(tmoy) + ' min', '<span class="mute">moyenne des réussites</span>']];
+  const echecs = D.prod.filter(p => ['erreur', 'controle_echoue'].includes(p[3])).slice(-3).reverse();
+  return shell(`
+  <section class="panel"><div class="section head" style="margin:0;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline"><h2>${pleins} jour${pleins > 1 ? 's' : ''} de vidéos programmées sur ${R.length}</h2><span class="mute">${pleins === R.length ? 'Réserve pleine' : `${R.length - pleins} créneau${R.length - pleins > 1 ? 'x' : ''} à remplir au prochain démarrage du PC`}</span></div>
+  <div class="slots" role="img" aria-label="Réserve des ${R.length} prochains jours">${slots}</div>
+  <div class="legend"><span><i style="background:var(--red)"></i>Programmée à ${esc(reg('heure_publication') || '18:00')}</span><span><i style="border:1px solid var(--red);background:none"></i>En production</span><span><i style="border:1px dashed #555;background:none"></i>Libre</span></div></section>
+  <div class="kpis section">${kpis.map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="num">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('')}</div>
+  <div class="grid g2 section">
+    <section class="panel"><h3>Abonnés sur 30 jours</h3><div class="fig" id="figAbo"><svg></svg></div></section>
+    <section class="panel"><h3>Vidéos les plus vues</h3><div class="bars" style="margin-top:14px">${top.length ? top.map(v => `<div class="bar"><span class="t">${esc(v[2])}</span><span class="v">${nf(v[3])}</span><div class="track"><div class="fill" style="width:${Math.max(2, 100 * num(v[3]) / max)}%"></div></div></div>`).join('') : '<div class="empty">Pas encore de vues</div>'}</div></section>
+  </div>
+  <section class="section"><div class="head"><h2>Derniers échecs</h2><span class="spacer"></span><button class="btn sm ghost" data-vue="prod">Voir le journal</button></div>
+  ${echecs.length ? `<div class="list">${echecs.map(p => `<div class="item"><span class="badge b-${esc(p[3])}">${p[3] === 'erreur' ? 'Erreur' : 'Contrôle'}</span><div><div class="txt">${esc(p[2])}</div><div class="meta">${esc(String(p[0]))} · étape ${esc(p[5])} · ${esc(p[6])}</div></div><span></span></div>`).join('')}</div>` : '<div class="empty">Aucun échec, tout roule.</div>'}</section>`,
+  'Tableau de bord', `<button class="btn sm" data-act="reload" aria-label="Actualiser">${ic('refresh')}</button>`);
+}
+
+function courbe() {
+  const s = $('#figAbo svg'); if (!s) return;
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, pts = D.chaine.map(c => num(c[1])); if (pts.length < 2 || !W) { s.innerHTML = ''; return }
+    const L = 44, Rm = 12, T = 14, B = 26, lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1;
+    const X = i => L + (W - L - Rm) * i / (pts.length - 1), Y = v => T + (H - T - B) * (1 - (v - lo) / span);
+    const line = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+    const ticks = [lo, lo + span / 2, hi].map(v => `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${nf(Math.round(v))}</text>`).join('');
+    const d0 = D.chaine[0][0], d1 = D.chaine.at(-1)[0];
+    s.innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ecf8e" stop-opacity=".35"/><stop offset="1" stop-color="#3ecf8e" stop-opacity="0"/></linearGradient></defs>${ticks}
+      <path d="${line}L${X(pts.length - 1)} ${H - B}L${L} ${H - B}Z" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#3ecf8e" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="${X(pts.length - 1)}" cy="${Y(pts.at(-1))}" r="4.5" fill="#3ecf8e"/>
+      <text x="${L}" y="${H - 6}">${esc(jourCourt(String(d0)))}</text><text x="${W - Rm}" y="${H - 6}" text-anchor="end">${esc(jourCourt(String(d1)))}</text>`;
+  };
+  new ResizeObserver(draw).observe(s); draw();
+}
+
+const LIBELLE = {proposee: 'À valider', approuvee: 'Approuvées', en_cours: 'En cours', programmee: 'Faites', a_refaire: 'À refaire', ecartee: 'Écartées', rejetee: 'Rejetées'};
+function vueIdees() {
+  const c = s => D.idees.filter(o => o.statut === s).length;
+  const liste = D.idees.filter(o => o.statut === filtre).sort((a, b) => num(b.priorite) - num(a.priorite) || num(a.id) - num(b.id));
+  const acts = o => {
+    const b = [];
+    if (['proposee', 'ecartee', 'rejetee'].includes(o.statut)) b.push(`<button class="ic ok" data-act="approuver" data-id="${esc(o.id)}" aria-label="Approuver">${ic('ok')}</button>`);
+    if (['proposee', 'approuvee', 'a_refaire'].includes(o.statut)) b.push(`<button class="ic no" data-act="ecarter" data-id="${esc(o.id)}" aria-label="Écarter">${ic('no')}</button>`);
+    if (['proposee', 'approuvee'].includes(o.statut)) b.push(`<button class="ic star" data-act="prio" data-id="${esc(o.id)}" aria-pressed="${num(o.priorite) > 0}" aria-label="Prioritaire">${ic('star')}</button>`);
+    if (!['programmee', 'en_cours'].includes(o.statut)) b.push(`<button class="ic" data-act="editer" data-id="${esc(o.id)}" aria-label="Modifier">${ic('edit')}</button>`);
+    if (o.id_youtube && !o.id_youtube.startsWith('demo')) b.push(`<a class="ic" href="https://youtu.be/${esc(o.id_youtube)}" target="_blank" rel="noopener" aria-label="Voir sur YouTube">${ic('ext')}</a>`);
+    return b.join('');
+  };
+  return shell(`
+  <div class="chips" role="group" aria-label="Filtrer">${Object.entries(LIBELLE).map(([k, l]) => `<button class="chip" data-filtre="${k}" aria-pressed="${filtre === k}">${l}<b>${c(k)}</b></button>`).join('')}</div>
+  <form class="add" id="addForm"><input type="text" id="newIdee" placeholder="Et si… (ta propre idée, approuvée directement)" maxlength="140" aria-label="Nouvelle idée"><button class="btn red">${ic('plus')}<span>Ajouter</span></button></form>
+  ${filtre === 'proposee' && liste.length ? `<div style="margin-top:12px"><button class="btn sm" data-act="tout">${ic('ok')}Tout approuver (${liste.length})</button></div>` : ''}
+  <div class="list">${liste.length ? liste.map(o => `<div class="item" data-row="${esc(o.id)}"><span class="badge b-${esc(o.statut)}">${num(o.priorite) > 0 ? '★ ' : ''}#${esc(o.id)}</span>
+    <div><div class="txt">${esc(o.idee)}</div>${o.date ? `<div class="meta">${o.statut === 'programmee' ? 'Publiée' : 'Prévue'} le ${esc(jourCourt(o.date))}</div>` : ''}</div><div class="acts">${acts(o)}</div></div>`).join('') : `<div class="empty">Aucune idée « ${LIBELLE[filtre]} ».</div>`}</div>`, 'Idées');
+}
+
+function vueVideos() {
+  const auj = iso(new Date()), par = Object.fromEntries(D.videos.map(v => [v[0], v]));
+  const prog = D.idees.filter(o => o.statut === 'programmee' && o.date >= auj).sort((a, b) => a.date.localeCompare(b.date));
+  const pub = D.videos.filter(v => String(v[1]) < auj).sort((a, b) => String(b[1]).localeCompare(String(a[1])));
+  const date = s => { const d = new Date(s + 'T12:00'); return `<div class="date">${d.getDate()}<small>${JOURS[d.getDay()]} ${MOIS[d.getMonth()]}</small></div>` };
+  return shell(`
+  <section><div class="head" style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>À venir</h2><span class="mute">${prog.length} vidéo${prog.length > 1 ? 's' : ''} · mise en ligne à ${esc(reg('heure_publication') || '18:00')} · ${reg('mode_publication') === 'prive' ? 'mode privé : rien ne sera public sans toi' : 'publication automatique'}</span></div>
+  <div class="list">${prog.length ? prog.map(o => `<div class="item">${date(o.date)}<div><div class="txt">${esc(par[o.id_youtube]?.[2] || o.idee)}</div><div class="meta">Idée #${esc(o.id)}</div></div>
+    <div class="acts">${o.id_youtube.startsWith('demo') ? '' : `<a class="btn sm" href="https://youtu.be/${esc(o.id_youtube)}" target="_blank" rel="noopener">${ic('play')}Regarder</a>`}<button class="btn sm" data-act="rejeter" data-id="${esc(o.id)}">${ic('no')}Rejeter</button></div></div>`).join('') : '<div class="empty">Aucune vidéo programmée. Lance la production depuis l\'onglet Production.</div>'}</div></section>
+  <section class="section"><h2>Publiées</h2><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Date</th><th>Titre</th><th class="n">Vues</th><th class="n">Likes</th><th class="n">Durée vue</th><th class="n">% vu</th><th class="n">Abonnés</th></tr></thead>
+  <tbody>${pub.length ? pub.map(v => `<tr><td data-l="Date">${esc(jourCourt(String(v[1])))}</td><td data-l="Titre">${v[9] ? `<a href="${esc(v[9])}" target="_blank" rel="noopener">${esc(v[2])}</a>` : esc(v[2])}</td><td class="n" data-l="Vues">${nf(v[3])}</td><td class="n" data-l="Likes">${nf(v[4])}</td><td class="n" data-l="Durée vue">${v[6] === '' ? '–' : nf(v[6]) + ' s'}</td><td class="n" data-l="% vu">${v[7] === '' ? '–' : nf(v[7]) + ' %'}</td><td class="n" data-l="Abonnés">+${nf(v[8])}</td></tr>`).join('') : '<tr><td colspan="7" class="mute">Pas encore de vidéo publiée.</td></tr>'}</tbody></table></div>
+  <p class="mute" style="font-size:13px">Durée et % regardés arrivent avec 2 à 3 jours de retard (YouTube Analytics).</p></section>`, 'Vidéos');
+}
+
+function vueProd() {
+  const pc = pcEtat(), cur = STEPS.indexOf(pc.etape), [a, b] = pc.prog.split('/').map(Number);
+  const steps = STEPS.map((s, i) => `<div class="step ${pc.prod && i < cur ? 'done' : pc.prod && i === cur ? 'cur' : ''}"><i>${pc.prod && i === cur ? `<b style="width:${s === 'images' && b ? Math.round(100 * a / b) : 50}%"></b>` : ''}</i>${['Script', 'Voix', 'Images', 'Montage', 'Contrôle', 'Mise en ligne'][i]}</div>`).join('');
+  const etat = pc.prod ? 'Production en cours' : pc.enLigne ? 'PC en veille, prêt' : 'PC éteint';
+  const attente = pc.commande ? `<p class="warn">Commande « ${esc(pc.commande)} » en attente : le PC l'exécutera ${pc.enLigne ? "dans la minute" : 'à son prochain démarrage'}.</p>` : '';
+  const journal = [...D.prod].reverse().slice(0, 40);
+  const R = reserve(), libres = R.filter(s => !s.o).length;
+  return shell(`
+  <div class="live">
+    <section class="panel"><div class="mute" style="font-size:13px">${pc.maj ? 'Dernier signal du PC : ' + esc(pc.maj.toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})) : 'Aucun signal du PC pour l\'instant'}</div>
+      <div class="state" style="margin-top:6px">${etat}</div>
+      ${pc.prod ? `<div style="margin-top:8px"><b>${esc(pc.idee)}</b>${pc.etape === 'images' && pc.prog ? ` <span class="mute">· image ${esc(pc.prog)}</span>` : ''}</div><div class="steps">${steps}</div>` : `<p class="mute">${esc(pc.message || '')} ${libres ? `${libres} jour${libres > 1 ? 's' : ''} à remplir dans la réserve.` : 'Réserve pleine.'}</p>`}
+      ${attente}</section>
+    <section class="panel cmds"><h3>Commandes</h3>
+      <button class="btn red" data-act="cmd" data-c="lancer" ${pc.prod ? 'disabled' : ''}>${ic('play')}Lancer la production</button>
+      <button class="btn" data-act="cmd" data-c="arreter" ${pc.prod ? '' : 'disabled'}>${ic('stop')}Arrêter après l'étape en cours</button>
+      <button class="btn" data-act="cmd" data-c="stats">${ic('refresh')}Mettre à jour les stats</button>
+      <p class="mute" style="font-size:13px;margin:0">Le PC doit être allumé, avec la tâche « veille » lancée à l'ouverture de session. Sinon, la commande attend son prochain démarrage.</p></section>
+  </div>
+  <section class="section"><h2>Journal de production</h2><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Début</th><th>Idée</th><th>Résultat</th><th class="n">Durée</th><th>Étape</th><th>Détail</th></tr></thead>
+  <tbody>${journal.length ? journal.map(p => `<tr><td data-l="Début" style="white-space:nowrap">${esc(String(p[0]))}</td><td data-l="Idée">${esc(p[2])}</td><td data-l="Résultat"><span class="badge b-${esc(p[3])}">${esc({ok: 'Réussie', erreur: 'Erreur', controle_echoue: 'Contrôle', arretee: 'Arrêtée', test: 'Test'}[p[3]] || p[3])}</span></td><td class="n" data-l="Durée">${nf(p[4])} min</td><td data-l="Étape">${esc(p[5])}</td><td data-l="Détail" class="mute">${esc(p[6])}</td></tr>`).join('') : '<tr><td colspan="6" class="mute">Aucune production pour l\'instant.</td></tr>'}</tbody></table></div></section>`, 'Production');
+}
+
+const VOIX = [['fr-FR-HenriNeural', 'Henri (homme)'], ['fr-FR-RemyMultilingualNeural', 'Rémy (homme)'], ['fr-FR-DeniseNeural', 'Denise (femme)'], ['fr-FR-VivienneMultilingualNeural', 'Vivienne (femme)'], ['fr-FR-EloiseNeural', 'Éloïse (enfant)']];
+function vueReglages() {
+  const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-reg="${k}" data-v="${v}" aria-pressed="${String(reg(k)) === v}">${l}</button>`).join('')}</div>`;
+  const voix = String(reg('voix')).split(',').map(s => s.trim());
+  const cfg = store.get('cfg', {});
+  return shell(`
+  <div class="grid g2">
+  <section class="panel"><form class="form" id="regForm">
+    <div class="field"><label>Publication</label>${seg('mode_publication', [['prive', 'Privée (je vérifie)'], ['programme', 'Automatique']])}<div class="help">En « privée », chaque vidéo arrive en privé sur YouTube : tu la publies toi-même.</div></div>
+    <div class="field"><label for="r_heure">Heure de mise en ligne</label><input type="time" id="r_heure" value="${esc(reg('heure_publication'))}"></div>
+    <div class="field"><label for="r_avance">Jours d'avance</label><input type="number" id="r_avance" min="1" max="60" value="${esc(reg('avance_jours'))}"><div class="help">Nombre de vidéos programmées à l'avance. 15 = deux semaines sans allumer le PC.</div></div>
+    <div class="field"><label class="check"><input type="checkbox" id="r_auto" ${String(reg('auto_approuver_si_vide')) === 'true' ? 'checked' : ''}>Prendre une idée proposée si je n'ai rien approuvé</label></div>
+    <div class="field"><label>Voix (tirées au sort)</label>${VOIX.map(([v, l]) => `<label class="check"><input type="checkbox" name="voix" value="${v}" ${voix.includes(v) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+    <div class="field"><label for="r_debit">Vitesse de la voix</label><select id="r_debit">${['+0%', '+10%', '+15%', '+20%', '+25%'].map(v => `<option ${reg('debit_voix') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div class="field"><label>Écriture des scripts</label>${seg('ia', [['claude', 'Claude (Pro)'], ['ollama', 'Ollama (local)']])}</div>
+    <div class="field"><label>Modèle Claude</label>${seg('claude_modele', [['haiku', 'Haiku (léger)'], ['sonnet', 'Sonnet'], ['opus', 'Opus (fort)']])}<div class="help">Plus le modèle est fort, plus il consomme ton quota Pro.</div></div>
+    <div class="field"><label for="r_vol">Volume de la musique : <span id="volV">${esc(reg('volume_musique_db'))}</span> dB</label><input type="range" id="r_vol" min="-35" max="-10" step="1" value="${esc(reg('volume_musique_db'))}" style="width:100%;accent-color:var(--red)"></div>
+    <div><button class="btn red">Enregistrer</button></div>
+    <p class="mute" style="font-size:13px;margin:0">Pris en compte au prochain lancement de la production. Le héros et le ton se règlent dans la skill « auteur-et-si ».</p>
+  </form></section>
+  <section class="panel"><form class="form" id="cfgForm"><h3>Connexion</h3>
+    <div class="field"><label for="c_client">ID client OAuth (application Web)</label><input type="text" id="c_client" value="${esc(cfg.clientId || '')}" autocomplete="off"></div>
+    <div class="field"><label for="c_sheet">ID du Google Sheet</label><input type="text" id="c_sheet" value="${esc(cfg.sheetId || '')}" autocomplete="off"><div class="help">La partie entre /d/ et /edit dans l'adresse du Sheet.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn red">Se connecter</button><button type="button" class="btn ghost" data-act="deco">Se déconnecter</button></div>
+  </form></section></div>`, 'Réglages');
+}
+
+// ---------- rendu et actions ----------
+const RENDU = {dash: vueDash, idees: vueIdees, videos: vueVideos, prod: vueProd, reglages: vueReglages};
+function render() {
+  const y = window.scrollY, focus = document.activeElement?.id;
+  $('#root').innerHTML = RENDU[vue]();
+  if (vue === 'dash') courbe();
+  window.scrollTo(0, y); if (focus && $('#' + focus)) $('#' + focus).focus();
+}
+async function recharger(silencieux) {
+  try { D = await api.load(); render() } catch (e) { if (D && api.expire?.()) render(); if (!silencieux) toast(e.message) }
+}
+async function agir(fn, msg) { try { await fn(); if (msg) toast(msg); render() } catch (e) { toast('Échec : ' + e.message); recharger(true) } }
+const idee = id => D.idees.find(o => o.id === id);
+const setStatut = (o, s) => { o.statut = s; if (s !== 'en_cours' && s !== 'programmee' && s !== 'rejetee') o.date = ''; return api.saveIdee(o) };
+
+document.addEventListener('click', async e => {
+  const nav = e.target.closest('[data-vue]'); if (nav) { vue = nav.dataset.vue; history.replaceState(null, '', '#' + vue); render(); window.scrollTo(0, 0); return }
+  const f = e.target.closest('[data-filtre]'); if (f) { filtre = f.dataset.filtre; store.set('filtre', filtre); render(); return }
+  const sg = e.target.closest('[data-reg]'); if (sg) { const r = D.reglages.find(x => x.cle === sg.dataset.reg); if (r) { r.valeur = sg.dataset.v; render() } return }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, o = D && b.dataset.id ? idee(b.dataset.id) : null;
+  if (act === 'reload') return recharger();
+  if (act === 'reco') { try { await api.auth(true); await recharger() } catch (e) { toast(e.message) } return }
+  if (act === 'approuver') return agir(() => setStatut(o, 'approuvee'), 'Idée approuvée');
+  if (act === 'ecarter') return agir(() => setStatut(o, 'ecartee'), 'Idée écartée');
+  if (act === 'prio') { o.priorite = num(o.priorite) > 0 ? 0 : 1; return agir(() => api.saveIdee(o), o.priorite ? 'Passe en premier' : 'Priorité retirée') }
+  if (act === 'tout') { const l = D.idees.filter(x => x.statut === 'proposee'); return agir(async () => { for (const x of l) await setStatut(x, 'approuvee') }, `${l.length} idées approuvées`) }
+  if (act === 'editer') {
+    const row = b.closest('.item'); row.querySelector('.txt').outerHTML = `<form class="add" data-edit="${esc(o.id)}" style="margin:0"><input type="text" id="edit_${esc(o.id)}" value="${esc(o.idee)}" maxlength="140" aria-label="Texte de l'idée"><button class="btn sm red">OK</button></form>`;
+    return $('#edit_' + CSS.escape(o.id)).focus();
+  }
+  if (act === 'rejeter') {
+    if (!await confirmer('Rejeter cette vidéo ?', `« ${o.idee} » repasse en privé sur YouTube (rien n'est supprimé). Une autre vidéo sera produite pour le ${jourCourt(o.date)}.`)) return;
+    return agir(async () => { if (o.id_youtube) await api.retirerVideo(o.id_youtube); o.statut = 'rejetee'; await api.saveIdee(o) }, 'Vidéo rejetée');
+  }
+  if (act === 'cmd') {
+    const c = b.dataset.c, l = D.pilotage.commande?._l; if (!l) return toast('Onglet Pilotage introuvable : lance run.py --init-sheet');
+    return agir(async () => { await api.commande(c, l); if (!api.demo) D.pilotage.commande.v = c }, {lancer: 'Production demandée', arreter: 'Arrêt demandé', stats: 'Mise à jour demandée'}[c]);
+  }
+  if (act === 'deco') { store.set('cfg', {}); store.set('token', null); location.hash = ''; location.reload() }
+  if (act === 'demo') return lancerDemo();
+});
+document.addEventListener('demo', () => lancerDemo());
+async function lancerDemo() {
+  { api = demo(); D = await api.load(); api.onTick = () => { if (['prod', 'dash', 'videos', 'idees'].includes(vue) && !document.querySelector('.add input:focus,[data-edit]')) render() }; api.start(); render() }
+}
+
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  if (f.id === 'addForm') {
+    const t = $('#newIdee').value.trim(); if (!t) return;
+    const o = {id: String(Math.max(0, ...D.idees.map(x => num(x.id))) + 1), idee: t, statut: 'approuvee', date: '', id_youtube: '', priorite: 0};
+    return agir(async () => { await api.addIdee(o); if (!api.demo) await recharger(true); filtre = 'approuvee' }, 'Idée ajoutée et approuvée');
+  }
+  if (f.dataset.edit) { const o = idee(f.dataset.edit); o.idee = f.querySelector('input').value.trim() || o.idee; return agir(() => api.saveIdee(o), 'Idée modifiée') }
+  if (f.id === 'regForm') {
+    const set = (k, v) => { const r = D.reglages.find(x => x.cle === k); if (r) r.valeur = v };
+    set('heure_publication', $('#r_heure').value); set('avance_jours', parseInt($('#r_avance').value) || 15);
+    set('auto_approuver_si_vide', $('#r_auto').checked ? 'true' : 'false'); set('debit_voix', $('#r_debit').value); set('volume_musique_db', parseInt($('#r_vol').value));
+    const v = [...document.querySelectorAll('input[name=voix]:checked')].map(i => i.value); if (!v.length) return toast('Choisis au moins une voix');
+    set('voix', v.join(', '));
+    return agir(async () => { for (const r of D.reglages) await api.saveReglage(r) }, 'Réglages enregistrés');
+  }
+  if (f.id === 'cfgForm' || f.id === 'setupForm') {
+    const cfg = {clientId: $('#c_client').value.trim(), sheetId: $('#c_sheet').value.trim()}; if (!cfg.clientId || !cfg.sheetId) return toast('Remplis les deux champs');
+    store.set('cfg', cfg); store.set('token', null); return demarrer(true);
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'r_vol') $('#volV').textContent = e.target.value });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (RENDU[h] && h !== vue && D) { vue = h; render() } });
+
+function ecranConnexion(erreur) {
+  $('#root').innerHTML = `<div class="setup"><div class="brand" style="padding:0">${LOGO}Studio Et si</div><h1 style="margin-top:18px">Ta régie de production, sur ton téléphone</h1>
+  <p class="mute">Valide les idées, regarde les vidéos programmées, lance la production et suis les stats de la chaîne.</p>
+  ${erreur ? `<p class="warn">${esc(erreur)}</p>` : ''}
+  <form class="panel" id="setupForm"><div class="field"><label for="c_client">ID client OAuth (application Web)</label><input type="text" id="c_client" autocomplete="off" value="${esc(store.get('cfg', {}).clientId || '')}"></div>
+  <div class="field"><label for="c_sheet">ID du Google Sheet</label><input type="text" id="c_sheet" autocomplete="off" value="${esc(store.get('cfg', {}).sheetId || '')}"><div class="help mute" style="font-size:13px;margin-top:4px">La partie entre /d/ et /edit dans l'adresse du Sheet.</div></div>
+  <button class="btn red">Se connecter avec Google</button></form>
+  <p style="margin-top:16px"><button class="btn ghost" data-act="demo">Essayer avec des données d'exemple</button></p>
+  <p class="mute" style="font-size:13px"><a href="presentation.html">Présentation</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="conditions.html">Conditions d'utilisation</a></p></div>`;
+}
+
+let poll = null;
+// hors de ton hébergement (aperçu dans Claude) : Google n'est pas joignable, on ouvre la démo
+const APERCU = !/(github\.io|^localhost|^127\.)/.test(location.hostname);
+async function demarrer(interactif) {
+  const cfg = store.get('cfg', {});
+  if (!cfg.clientId || !cfg.sheetId) return APERCU ? document.dispatchEvent(new CustomEvent('demo')) : ecranConnexion();
+  api = google(cfg);
+  try { if (interactif) await api.auth(true); D = await api.load(); render() }
+  catch (e) { return ecranConnexion(e.message + (interactif ? '' : ' — reconnecte-toi.')) }
+  // le PC écrit son avancement dans le Sheet : on le relit toutes les 20 s quand l'appli est visible
+  clearInterval(poll);
+  poll = setInterval(() => { if (!document.hidden && !document.querySelector('[data-edit], .add input:focus, #regForm :focus')) recharger(true) }, 20000);
+}
+
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}) } catch {} }
+demarrer(false);
+}
+</script>
+</body>
+</html>
