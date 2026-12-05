@@ -1,7 +1,7 @@
 {
-  "name": "Studio Et si",
-  "short_name": "Studio Et si",
-  "description": "Régie de production des Shorts « Et si… »",
+  "name": "Studio Kalbi",
+  "short_name": "Studio Kalbi",
+  "description": "Régie de production des histoires Kalbi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,11 @@
   "theme_color": "#121316",
   "lang": "fr",
   "icons": [
-    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
