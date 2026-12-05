@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121316">
-<title>Studio Et si</title>
+<title>Studio Kalbi</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-512.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
    COLOUR graphite #121316, surfaces #1b1d21, encre #f2f1ee, rouge « antenne » #ff4438 (la casquette de Léo), vert #3ecf8e pour ce qui pousse, orange #ffa23a pour les alertes
    TYPE Archivo 800 pour titres et chiffres, Inter pour le texte
    LAYOUT laptop : barre latérale + contenu 1240px ; téléphone : en-tête, contenu, barre d'onglets en bas */
-:root{color-scheme:dark;--bg:#121316;--s1:#1b1d21;--s2:#24272c;--line:#30333a;--ink:#f2f1ee;--mute:#a3a6ad;--red:#ff4438;--green:#3ecf8e;--orange:#ffa23a;--blue:#6aa8ff;--r:14px}
+:root{color-scheme:dark;--bg:#121316;--s1:#1b1d21;--s2:#24272c;--line:#30333a;--ink:#f2f1ee;--mute:#a3a6ad;--red:#ffdd00;--green:#3ecf8e;--orange:#ffa23a;--blue:#6aa8ff;--err:#ff5a4e;--r:14px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -50,7 +50,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:600;white-space:nowrap}
 .btn:hover{border-color:#4a4e57}
 .btn svg{width:18px;height:18px}
-.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#1a1400}
 .btn.ghost{background:none}
 .btn.sm{min-height:36px;padding:0 12px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -63,7 +63,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .kpi .l{color:var(--mute);font-size:13px}
 .kpi .num{font-size:clamp(24px,3vw,30px);font-weight:800;line-height:1.15;white-space:nowrap}
 .kpi .d{font-size:13px;white-space:nowrap}
-.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--orange)}
+.up{color:var(--green)}.down{color:var(--err)}.warn{color:var(--orange)}
 .mute{color:var(--mute)}
 .section{margin-top:28px}
 .section>.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -107,11 +107,11 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 .ic svg{width:18px;height:18px}
 .ic:hover{color:var(--ink)}
 .ic.ok:hover{color:var(--green);border-color:var(--green)}
-.ic.no:hover{color:var(--red);border-color:var(--red)}
+.ic.no:hover{color:var(--err);border-color:var(--err)}
 .ic.star[aria-pressed=true]{color:var(--orange);border-color:var(--orange)}
 .badge{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--s2);color:var(--mute);white-space:nowrap}
 .b-proposee{color:var(--blue)}.b-approuvee{color:var(--green)}.b-en_cours{color:var(--red)}.b-programmee{color:var(--ink);background:#33363d}.b-ecartee,.b-rejetee{color:var(--orange)}.b-a_refaire{color:var(--orange)}
-.b-ok{color:var(--green)}.b-erreur,.b-controle_echoue{color:var(--red)}.b-arretee,.b-test{color:var(--orange)}
+.b-ok{color:var(--green)}.b-erreur,.b-controle_echoue{color:var(--err)}.b-arretee,.b-test{color:var(--orange)}
 .date{font:800 20px/1 Archivo,sans-serif;text-align:center;min-width:52px}
 .date small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
 .add{display:flex;gap:8px;margin-top:14px}
@@ -161,7 +161,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-w
 .main{padding:16px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
 .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--s1) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .tabbar .nav{flex-direction:column;gap:2px;min-height:52px;padding:4px 0;font-size:11px;justify-content:center;text-align:center;position:relative}
-.tabbar .nav .badge{position:absolute;top:2px;right:calc(50% - 26px);min-height:18px;padding:0 5px;font-size:11px;background:var(--red);color:#fff}
+.tabbar .nav .badge{position:absolute;top:2px;right:calc(50% - 26px);min-height:18px;padding:0 5px;font-size:11px;background:var(--red);color:#1a1400}
 .g2{grid-template-columns:minmax(0,1fr)}
 .slots{grid-template-columns:repeat(5,minmax(0,1fr))}
 .item{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -204,7 +204,7 @@ const ICON = {
 };
 const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 const CUBE = '<svg class="cube" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l14 8v16l-14 8-14-8V12z" fill="#fff3"/><path d="M20 4l14 8-14 8-14-8z" fill="#fff6"/><path d="M20 20v16l14-8V12z" fill="#0002"/></svg>';
-const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l15 8.5v17L20 37 5 28.5v-17z" fill="#ff4438"/><path d="M20 3l15 8.5L20 20 5 11.5z" fill="#ff7a6e"/><path d="M20 20v17l15-8.5v-17z" fill="#c8102e"/></svg>';
+const LOGO = '<img src="icon-512.png" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover">';
 let toastT;
 const toast = m => { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t) } t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600) };
 const confirmer = (titre, texte) => new Promise(res => {
@@ -217,7 +217,7 @@ const confirmer = (titre, texte) => new Promise(res => {
 // ---------- données : Google Sheet (réel) ou démo ----------
 const TABS = {idees: "'Idées'!A2:F", prod: "'Production'!A2:G", videos: "'Vidéos'!A2:J", chaine: "'Chaîne'!A2:D", reglages: "'Réglages'!A2:C", pilotage: "'Pilotage'!A2:B"};
 const CHAMPS = ['id', 'idee', 'statut', 'date', 'id_youtube', 'priorite'];
-const STEPS = ['script', 'voix', 'images', 'montage', 'controle', 'publication'];
+const STEPS = ['histoire', 'voix', 'rendu', 'montage', 'controle', 'publication'];
 let D = null;          // données chargées
 let api = null;        // backend
 
@@ -275,7 +275,7 @@ function google(cfg) {
 }
 
 function demo() {
-  const IDEES = ["Et si la gravité s'inversait chaque jour à midi pile ?", 'Et si chaque humain mesurait 2 centimètres de haut ?', 'Et si les chats étaient aussi grands que des immeubles ?', 'Et si ta ville flottait sur le dos d\'une tortue géante ?', 'Et si on pouvait acheter du temps au supermarché ?', 'Et si la pluie tombait en bonbons une fois par semaine ?', 'Et si ta maison se déplaçait toute seule chaque nuit ?', "Et si l'océan disparaissait pendant une journée entière ?", 'Et si tous les objets se mettaient à parler en même temps ?', 'Et si la Lune était posée au milieu de ton village ?', 'Et si chaque pas te faisait grandir d\'un centimètre ?', "Et si l'école se passait sur le dos d'un dragon endormi ?", 'Et si les voitures roulaient sur les murs des immeubles ?', 'Et si ta ville était construite dans une baleine ?', "Et si l'argent poussait sur les arbres mais fanait en une heure ?", 'Et si le soleil se couchait toutes les dix minutes ?', 'Et si ton ombre partait vivre sa propre vie ?', 'Et si la neige était chaude comme du sable ?', 'Et si les fourmis étaient les maîtres de la planète ?', 'Et si les nuages étaient assez solides pour marcher dessus ?', 'Et si ta ville tournait sur elle-même comme un manège ?', 'Et si les trains volaient entre des îles dans le ciel ?', 'Et si les arbres marchaient pour chercher le soleil ?', 'Et si chaque porte menait à un pays au hasard ?', 'Et si les montagnes changeaient de place chaque matin ?', 'Et si les poissons nageaient dans l\'air ?', 'Et si ton lit était une île flottante ?', 'Et si les escaliers montaient à l\'infini ?'];
+  const IDEES = ["Ne Gagne Jamais À Cache-Cache", "Ne Siffle Jamais Après Le Coucher Du Soleil", "Ne Compte Jamais Jusqu'À Dix", "N'Ouvre Jamais La Porte Bleue", "Ne Réveille Jamais Le Boulanger", "Ne Regarde Jamais Le Puits À Midi", "Ne Ramasse Jamais Une Pièce Dans La Rue", "Ne Dis Jamais Bonjour Au Corbeau", "Ne Marche Jamais Sur Les Pavés Rouges", "Ne Laisse Jamais De Pain Sur La Table", "Ne Ris Jamais Pendant La Fête Des Lanternes", "Ne Mets Jamais Ton Écharpe À L'Envers", "Ne Perds Jamais À Pierre-Feuille-Ciseaux", "Ne Te Retourne Jamais En Sortant Du Marché", "Ne Donne Jamais Ton Vrai Prénom Au Meunier", "Ne Dors Jamais La Fenêtre Ouverte", "Ne Caresse Jamais Le Chat Du Forgeron", "Ne Chante Jamais En Faisant La Queue", "Ne Range Jamais Les Tonneaux", "N'Arrive Jamais En Avance", "Ne Prête Jamais Ta Lanterne", "Ne Mange Jamais La Dernière Pomme", "Ne Joue Jamais Au Loup Le Mardi", "Ne Monte Jamais Dans La Tour", "Ne Fais Jamais Le Même Rêve Deux Fois", "Ne Gagne Jamais Une Course Contre Ton Ombre", "Ne Réponds Jamais À L'Écho", "Ne Lave Jamais Le Panneau Des Règles"];
   const today = new Date(); today.setHours(12);
   const raw = {idees: [], prod: [], videos: [], chaine: [], pilotage: [], reglages: []};
   let n = 0;
@@ -292,10 +292,10 @@ function demo() {
   let abo = 0;
   for (let k = 30; k >= 0; k--) { abo += Math.round(4 + (30 - k) * 1.3 + (k % 4)); raw.chaine.push([iso(addDays(today, -k)), abo, abo * 46, Math.max(0, Math.min(12, 30 - k))]) }
   const res = ['ok', 'ok', 'ok', 'erreur', 'ok', 'ok', 'controle_echoue', 'ok', 'ok', 'ok', 'ok', 'ok', 'arretee', 'ok'];
-  res.forEach((r, i) => raw.prod.push([iso(addDays(today, i - 13)) + ' 19:' + String(10 + i).padStart(2, '0'), iso(addDays(today, i - 6)), IDEES[i], r, r === 'ok' ? 16 + (i * 3) % 9 : 6 + i % 4, r === 'ok' ? 'publication' : r === 'erreur' ? 'images' : r === 'arretee' ? 'montage' : 'controle', r === 'erreur' ? 'ComfyUI ne répond pas' : r === 'controle_echoue' ? 'durée 71.3 s hors [40, 65]' : r === 'arretee' ? "arrêt demandé depuis l'appli" : '']));
-  raw.reglages = [['mode_publication', 'programme', ''], ['heure_publication', '18:00', ''], ['avance_jours', 15, ''], ['auto_approuver_si_vide', 'true', ''], ['voix', 'fr-FR-HenriNeural, fr-FR-RemyMultilingualNeural', ''], ['debit_voix', '+15%', ''], ['ia', 'claude', ''], ['claude_modele', 'sonnet', ''], ['volume_musique_db', -22, '']];
+  res.forEach((r, i) => raw.prod.push([iso(addDays(today, i - 13)) + ' 19:' + String(10 + i).padStart(2, '0'), iso(addDays(today, i - 6)), IDEES[i], r, r === 'ok' ? 16 + (i * 3) % 9 : 6 + i % 4, r === 'ok' ? 'publication' : r === 'erreur' ? 'rendu' : r === 'arretee' ? 'montage' : 'controle', r === 'erreur' ? 'Blender a échoué (code 1), voir blender.log' : r === 'controle_echoue' ? 'durée 101.3 s hors [55, 95]' : r === 'arretee' ? "arrêt demandé depuis l'appli" : '']));
+  raw.reglages = [['mode_publication', 'programme', ''], ['heure_publication', '18:00', ''], ['avance_jours', 15, ''], ['auto_approuver_si_vide', 'true', ''], ['voix', 'fr-FR-RemyMultilingualNeural', ''], ['debit_voix', '+8%', ''], ['ia', 'claude', ''], ['claude_modele', 'sonnet', ''], ['volume_musique_db', -22, '']];
   const now = () => { const d = new Date(); return iso(d) + ' ' + d.toTimeString().slice(0, 8) };
-  raw.pilotage = [['commande', ''], ['etat', 'production'], ['idee', IDEES[12]], ['etape', 'images'], ['progression', '9/24'], ['maj', now()], ['message', '']];
+  raw.pilotage = [['commande', ''], ['etat', 'production'], ['idee', IDEES[12]], ['etape', 'rendu'], ['progression', '612/1920 · reste 31 min'], ['maj', now()], ['message', '']];
   let data = parse(raw), sim = null;
   const pil = (k, v) => data.pilotage[k].v = v;
   // simulation du PC : avance d'une étape toutes les secondes
@@ -304,7 +304,7 @@ function demo() {
     sim = setInterval(() => {
       pil('maj', now());
       if (data.pilotage.commande.v === 'arreter') { pil('commande', ''); pil('etat', 'veille'); pil('etape', ''); pil('progression', ''); pil('message', 'Arrêt effectué'); clearInterval(sim); return api.onTick?.() }
-      if (STEPS[step] === 'images' && img < 24) { img += 3; pil('progression', Math.min(img, 24) + '/24') }
+      if (STEPS[step] === 'rendu' && img < 1920) { img += 160; pil('progression', Math.min(img, 1920) + '/1920 · reste ' + Math.max(0, Math.round((1920 - img) * 1.4 / 60)) + ' min') }
       else if (step < STEPS.length - 1) { step++; img = 0; pil('etape', STEPS[step]); pil('progression', '') }
       else {
         const v = data.idees.find(o => o.statut === 'en_cours');
@@ -359,7 +359,7 @@ function shell(contenu, titre, actions = '') {
   const pc = pcEtat(), aValider = D.idees.filter(o => o.statut === 'proposee').length;
   const navs = VUES.map(([k, l, i]) => `<button class="nav" data-vue="${k}" ${vue === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${k === 'idees' && aValider ? `<span class="badge">${aValider}</span>` : ''}</button>`).join('');
   const pill = pc.prod ? `<span class="pill busy"><span class="dot"></span>PC en production</span>` : pc.enLigne ? `<span class="pill on"><span class="dot"></span>PC en ligne</span>` : `<span class="pill"><span class="dot"></span>PC éteint</span>`;
-  return `<div class="app"><nav class="side" aria-label="Sections"><div class="brand">${LOGO}Studio Et si</div>${navs}</nav>
+  return `<div class="app"><nav class="side" aria-label="Sections"><div class="brand">${LOGO}Studio Kalbi</div>${navs}</nav>
   <main class="main"><div class="top"><h1>${titre}</h1><span class="spacer"></span>${api.demo ? '<span class="demo">Mode démo : données d\'exemple</span>' : ''}${api.expire?.() ? '<button class="btn sm red" data-act="reco">Reconnecter</button>' : ''}${pill}${actions}</div>${contenu}</main>
   <nav class="tabbar" aria-label="Sections">${navs}</nav></div>`;
 }
@@ -425,7 +425,7 @@ function vueIdees() {
   };
   return shell(`
   <div class="chips" role="group" aria-label="Filtrer">${Object.entries(LIBELLE).map(([k, l]) => `<button class="chip" data-filtre="${k}" aria-pressed="${filtre === k}">${l}<b>${c(k)}</b></button>`).join('')}</div>
-  <form class="add" id="addForm"><input type="text" id="newIdee" placeholder="Et si… (ta propre idée, approuvée directement)" maxlength="140" aria-label="Nouvelle idée"><button class="btn red">${ic('plus')}<span>Ajouter</span></button></form>
+  <form class="add" id="addForm"><input type="text" id="newIdee" placeholder="Une règle du village (approuvée directement)" maxlength="140" aria-label="Nouvelle idée"><button class="btn red">${ic('plus')}<span>Ajouter</span></button></form>
   ${filtre === 'proposee' && liste.length ? `<div style="margin-top:12px"><button class="btn sm" data-act="tout">${ic('ok')}Tout approuver (${liste.length})</button></div>` : ''}
   <div class="list">${liste.length ? liste.map(o => `<div class="item" data-row="${esc(o.id)}"><span class="badge b-${esc(o.statut)}">${num(o.priorite) > 0 ? '★ ' : ''}#${esc(o.id)}</span>
     <div><div class="txt">${esc(o.idee)}</div>${o.date ? `<div class="meta">${o.statut === 'programmee' ? 'Publiée' : 'Prévue'} le ${esc(jourCourt(o.date))}</div>` : ''}</div><div class="acts">${acts(o)}</div></div>`).join('') : `<div class="empty">Aucune idée « ${LIBELLE[filtre]} ».</div>`}</div>`, 'Idées');
@@ -447,7 +447,7 @@ function vueVideos() {
 
 function vueProd() {
   const pc = pcEtat(), cur = STEPS.indexOf(pc.etape), [a, b] = pc.prog.split('/').map(Number);
-  const steps = STEPS.map((s, i) => `<div class="step ${pc.prod && i < cur ? 'done' : pc.prod && i === cur ? 'cur' : ''}"><i>${pc.prod && i === cur ? `<b style="width:${s === 'images' && b ? Math.round(100 * a / b) : 50}%"></b>` : ''}</i>${['Script', 'Voix', 'Images', 'Montage', 'Contrôle', 'Mise en ligne'][i]}</div>`).join('');
+  const steps = STEPS.map((s, i) => `<div class="step ${pc.prod && i < cur ? 'done' : pc.prod && i === cur ? 'cur' : ''}"><i>${pc.prod && i === cur ? `<b style="width:${s === 'rendu' && b ? Math.round(100 * a / b) : 50}%"></b>` : ''}</i>${['Histoire', 'Voix', 'Rendu 3D', 'Montage', 'Contrôle', 'Mise en ligne'][i]}</div>`).join('');
   const etat = pc.prod ? 'Production en cours' : pc.enLigne ? 'PC en veille, prêt' : 'PC éteint';
   const attente = pc.commande ? `<p class="warn">Commande « ${esc(pc.commande)} » en attente : le PC l'exécutera ${pc.enLigne ? "dans la minute" : 'à son prochain démarrage'}.</p>` : '';
   const journal = [...D.prod].reverse().slice(0, 40);
@@ -456,7 +456,7 @@ function vueProd() {
   <div class="live">
     <section class="panel"><div class="mute" style="font-size:13px">${pc.maj ? 'Dernier signal du PC : ' + esc(pc.maj.toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})) : 'Aucun signal du PC pour l\'instant'}</div>
       <div class="state" style="margin-top:6px">${etat}</div>
-      ${pc.prod ? `<div style="margin-top:8px"><b>${esc(pc.idee)}</b>${pc.etape === 'images' && pc.prog ? ` <span class="mute">· image ${esc(pc.prog)}</span>` : ''}</div><div class="steps">${steps}</div>` : `<p class="mute">${esc(pc.message || '')} ${libres ? `${libres} jour${libres > 1 ? 's' : ''} à remplir dans la réserve.` : 'Réserve pleine.'}</p>`}
+      ${pc.prod ? `<div style="margin-top:8px"><b>${esc(pc.idee)}</b>${pc.etape === 'rendu' && pc.prog ? ` <span class="mute">· ${/^\d/.test(pc.prog) ? 'image ' : ''}${esc(pc.prog)}</span>` : pc.etape === 'compilation' ? ` <span class="mute">· compilation de la semaine ${esc(pc.prog)}</span>` : ''}</div><div class="steps">${steps}</div>` : `<p class="mute">${esc(pc.message || '')} ${libres ? `${libres} jour${libres > 1 ? 's' : ''} à remplir dans la réserve.` : 'Réserve pleine.'}</p>`}
       ${attente}</section>
     <section class="panel cmds"><h3>Commandes</h3>
       <button class="btn red" data-act="cmd" data-c="lancer" ${pc.prod ? 'disabled' : ''}>${ic('play')}Lancer la production</button>
@@ -480,8 +480,8 @@ function vueReglages() {
     <div class="field"><label for="r_heure">Heure de mise en ligne</label><input type="time" id="r_heure" value="${esc(reg('heure_publication'))}"></div>
     <div class="field"><label for="r_avance">Jours d'avance</label><input type="number" id="r_avance" min="1" max="60" value="${esc(reg('avance_jours'))}"><div class="help">Nombre de vidéos programmées à l'avance. 15 = deux semaines sans allumer le PC.</div></div>
     <div class="field"><label class="check"><input type="checkbox" id="r_auto" ${String(reg('auto_approuver_si_vide')) === 'true' ? 'checked' : ''}>Prendre une idée proposée si je n'ai rien approuvé</label></div>
-    <div class="field"><label>Voix (tirées au sort)</label>${VOIX.map(([v, l]) => `<label class="check"><input type="checkbox" name="voix" value="${v}" ${voix.includes(v) ? 'checked' : ''}>${l}</label>`).join('')}</div>
-    <div class="field"><label for="r_debit">Vitesse de la voix</label><select id="r_debit">${['+0%', '+10%', '+15%', '+20%', '+25%'].map(v => `<option ${reg('debit_voix') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div class="field"><label>Voix de Nino</label>${VOIX.map(([v, l]) => `<label class="check"><input type="radio" name="voix" value="${v}" ${voix[0] === v ? 'checked' : ''}>${l}</label>`).join('')}</div>
+    <div class="field"><label for="r_debit">Vitesse de la voix</label><select id="r_debit">${['+0%', '+5%', '+8%', '+10%', '+15%', '+20%'].map(v => `<option ${reg('debit_voix') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     <div class="field"><label>Écriture des scripts</label>${seg('ia', [['claude', 'Claude (Pro)'], ['ollama', 'Ollama (local)']])}</div>
     <div class="field"><label>Modèle Claude</label>${seg('claude_modele', [['haiku', 'Haiku (léger)'], ['sonnet', 'Sonnet'], ['opus', 'Opus (fort)']])}<div class="help">Plus le modèle est fort, plus il consomme ton quota Pro.</div></div>
     <div class="field"><label for="r_vol">Volume de la musique : <span id="volV">${esc(reg('volume_musique_db'))}</span> dB</label><input type="range" id="r_vol" min="-35" max="-10" step="1" value="${esc(reg('volume_musique_db'))}" style="width:100%;accent-color:var(--red)"></div>
@@ -567,7 +567,7 @@ document.addEventListener('input', e => { if (e.target.id === 'r_vol') $('#volV'
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (RENDU[h] && h !== vue && D) { vue = h; render() } });
 
 function ecranConnexion(erreur) {
-  $('#root').innerHTML = `<div class="setup"><div class="brand" style="padding:0">${LOGO}Studio Et si</div><h1 style="margin-top:18px">Ta régie de production, sur ton téléphone</h1>
+  $('#root').innerHTML = `<div class="setup"><div class="brand" style="padding:0">${LOGO}Studio Kalbi</div><h1 style="margin-top:18px">Ta régie de production, sur ton téléphone</h1>
   <p class="mute">Valide les idées, regarde les vidéos programmées, lance la production et suis les stats de la chaîne.</p>
   ${erreur ? `<p class="warn">${esc(erreur)}</p>` : ''}
   <form class="panel" id="setupForm"><div class="field"><label for="c_client">ID client OAuth (application Web)</label><input type="text" id="c_client" autocomplete="off" value="${esc(store.get('cfg', {}).clientId || '')}"></div>
