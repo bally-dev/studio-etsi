@@ -111,6 +111,9 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 .ic.star[aria-pressed=true]{color:var(--orange);border-color:var(--orange)}
 .badge{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--s2);color:var(--mute);white-space:nowrap}
 .b-proposee{color:var(--blue)}.b-approuvee{color:var(--green)}.b-en_cours{color:var(--red)}.b-programmee{color:var(--ink);background:#33363d}.b-ecartee,.b-rejetee{color:var(--orange)}.b-a_refaire{color:var(--orange)}
+.b-a_verifier,.b-a_verifier_r,.b-refaite{color:var(--orange)}.b-active,.b-appliquee{color:var(--green)}.b-supprimee,.b-abandonnee,.b-refusee,.b-echec{color:var(--mute)}.b-acceptee{color:var(--blue)}
+.stars button{background:none;border:0;padding:2px;cursor:pointer;color:var(--mute);font-size:18px;line-height:1}.stars button[aria-pressed=true]{color:var(--red)}
+.bars{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0}.bars i{display:block}
 .b-ok{color:var(--green)}.b-erreur,.b-controle_echoue{color:var(--err)}.b-arretee,.b-test{color:var(--orange)}
 .date{font:800 20px/1 Archivo,sans-serif;text-align:center;min-width:52px}
 .date small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
@@ -159,8 +162,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-w
 .app{grid-template-columns:minmax(0,1fr)}
 .side{display:none}
 .main{padding:16px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
-.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--s1) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.tabbar .nav{flex-direction:column;gap:2px;min-height:52px;padding:4px 0;font-size:11px;justify-content:center;text-align:center;position:relative}
+.tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--s1) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar .nav{flex-direction:column;gap:2px;min-height:52px;padding:4px 0;font-size:10px;justify-content:center;text-align:center;position:relative}
 .tabbar .nav .badge{position:absolute;top:2px;right:calc(50% - 26px);min-height:18px;padding:0 5px;font-size:11px;background:var(--red);color:#1a1400}
 .g2{grid-template-columns:minmax(0,1fr)}
 .slots{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -200,7 +203,8 @@ const ICON = {
   star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>', play: '<path d="M7 4v16l13-8z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
-  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', plus: '<path d="M12 5v14M5 12h14"/>'
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  agent: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5"/>'
 };
 const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 const CUBE = '<svg class="cube" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l14 8v16l-14 8-14-8V12z" fill="#fff3"/><path d="M20 4l14 8-14 8-14-8z" fill="#fff6"/><path d="M20 20v16l14-8V12z" fill="#0002"/></svg>';
@@ -216,6 +220,10 @@ const confirmer = (titre, texte) => new Promise(res => {
 
 // ---------- données : Google Sheet (réel) ou démo ----------
 const TABS = {idees: "'Idées'!A2:F", prod: "'Production'!A2:G", videos: "'Vidéos'!A2:J", chaine: "'Chaîne'!A2:D", reglages: "'Réglages'!A2:C", pilotage: "'Pilotage'!A2:B"};
+// onglets de l'agent (absents d'un Sheet préparé avant : l'appli marche sans eux)
+const TABS_AGENT = {fiches: "'Fiches'!A2:L", lecons: "'Leçons'!A2:E", props: "'Propositions'!A2:F", journal: "'Agent'!A2:C"};
+const FICHE = ['date', 'titre', 'ton', 'theme', 'exploration', 'duree_s', 'note_claude', 'resume', 'defauts', 'bloquee', 'ta_note', 'ton_commentaire'];
+const objets = (rows, cles) => (rows || []).map((v, i) => { const o = {_l: i + 2}; cles.forEach((c, k) => o[c] = String(v[k] ?? '')); return o });
 const CHAMPS = ['id', 'idee', 'statut', 'date', 'id_youtube', 'priorite'];
 const STEPS = ['histoire', 'voix', 'rendu', 'montage', 'controle', 'publication'];
 let D = null;          // données chargées
@@ -225,7 +233,9 @@ function parse(raw) {
   const idees = (raw.idees || []).map((v, i) => { const o = {_l: i + 2}; CHAMPS.forEach((c, k) => o[c] = String(v[k] ?? '')); return o }).filter(o => o.id && o.idee);
   const reglages = (raw.reglages || []).map((v, i) => ({cle: String(v[0] ?? ''), valeur: v[1] ?? '', desc: v[2] ?? '', _l: i + 2})).filter(r => r.cle);
   const pilotage = {}; (raw.pilotage || []).forEach((v, i) => { if (v[0]) pilotage[v[0]] = {v: v[1] ?? '', _l: i + 2} });
-  return {idees, reglages, pilotage, prod: raw.prod || [], videos: raw.videos || [], chaine: raw.chaine || []};
+  return {idees, reglages, pilotage, prod: raw.prod || [], videos: raw.videos || [], chaine: raw.chaine || [],
+    fiches: objets(raw.fiches, FICHE).filter(f => f.date), lecons: objets(raw.lecons, ['id', 'date', 'texte', 'justification', 'statut']).filter(l => l.texte),
+    props: objets(raw.props, ['id', 'date', 'titre', 'detail', 'statut', 'resultat']).filter(p => p.titre), journal: raw.journal || []};
 }
 
 function google(cfg) {
@@ -260,11 +270,15 @@ function google(cfg) {
   return {
     demo: false, auth, expire: () => !valide(),
     async load() {
-      const q = Object.values(TABS).map(r => 'ranges=' + encodeURIComponent(r)).join('&');
-      const r = await call(`${base}:batchGet?${q}&valueRenderOption=UNFORMATTED_VALUE`);
-      const raw = {}; Object.keys(TABS).forEach((k, i) => raw[k] = r.valueRanges[i].values || []);
-      return parse(raw);
+      const lire = async tabs => {
+        const q = Object.values(tabs).map(r => 'ranges=' + encodeURIComponent(r)).join('&');
+        const r = await call(`${base}:batchGet?${q}&valueRenderOption=UNFORMATTED_VALUE`);
+        const raw = {}; Object.keys(tabs).forEach((k, i) => raw[k] = r.valueRanges[i].values || []); return raw;
+      };
+      try { return parse(await lire({...TABS, ...TABS_AGENT})) }
+      catch (e) { if (!/range/i.test(e.message)) throw e; return parse(await lire(TABS)) }  // onglets de l'agent pas encore créés
     },
+    saveCell: (onglet, cell, v) => put(`'${onglet}'!${cell}`, [[v]]),
     saveIdee: o => put(`'Idées'!A${o._l}:F${o._l}`, [CHAMPS.map(c => o[c])]),
     addIdee: o => call(`${base}/${encodeURIComponent("'Idées'!A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, {method: 'POST', body: JSON.stringify({values: [CHAMPS.map(c => o[c])]})}),
     saveReglage: r => put(`'Réglages'!B${r._l}`, [[r.valeur]]),
@@ -293,7 +307,20 @@ function demo() {
   for (let k = 30; k >= 0; k--) { abo += Math.round(4 + (30 - k) * 1.3 + (k % 4)); raw.chaine.push([iso(addDays(today, -k)), abo, abo * 46, Math.max(0, Math.min(12, 30 - k))]) }
   const res = ['ok', 'ok', 'ok', 'erreur', 'ok', 'ok', 'controle_echoue', 'ok', 'ok', 'ok', 'ok', 'ok', 'arretee', 'ok'];
   res.forEach((r, i) => raw.prod.push([iso(addDays(today, i - 13)) + ' 19:' + String(10 + i).padStart(2, '0'), iso(addDays(today, i - 6)), IDEES[i], r, r === 'ok' ? 16 + (i * 3) % 9 : 6 + i % 4, r === 'ok' ? 'publication' : r === 'erreur' ? 'rendu' : r === 'arretee' ? 'montage' : 'controle', r === 'erreur' ? 'Blender a échoué (code 1), voir blender.log' : r === 'controle_echoue' ? 'durée 101.3 s hors [55, 95]' : r === 'arretee' ? "arrêt demandé depuis l'appli" : '']));
-  raw.reglages = [['mode_publication', 'programme', ''], ['heure_publication', '18:00', ''], ['avance_jours', 15, ''], ['auto_approuver_si_vide', 'true', ''], ['voix', 'fr-FR-RemyMultilingualNeural', ''], ['debit_voix', '+8%', ''], ['ia', 'claude', ''], ['claude_modele', 'sonnet', ''], ['volume_musique_db', -22, '']];
+  // agent : fiches des vidéos publiées, leçons, propositions, journal
+  raw.idees[13][2] = 'a_verifier'; raw.idees[13][3] = iso(addDays(today, 3));
+  raw.fiches = raw.videos.map((v, i) => [v[1], v[2], ['absurde', 'inquietant', 'absurde', 'logique'][i % 4], ['jeux de cour', 'nuit', 'marché'][i % 3], i % 5 === 3 ? 'oui' : '', 68 + i % 15, 6 + i % 4, ['Chute nette, bon rythme.', 'Belle ambiance de nuit, début un peu lent.', 'Le panneau est bien lisible, Nino très expressif.'][i % 3], i % 3 === 1 ? 'P2 plan large un peu vide' : '', '', i % 4 === 0 ? 4 : '', i === 0 ? 'Super chute' : '']);
+  raw.lecons = [[1, iso(addDays(today, -14)), 'Montrer le panneau de la règle dans les 3 premières secondes', '% vu +9 pts quand le panneau arrive avant 3 s (14 vidéos)', 'active'],
+    [2, iso(addDays(today, -7)), 'Finir sur un gros plan de Nino qui regarde la caméra', 'abonnés gagnés x1,6 sur 8 vidéos', 'active'],
+    [3, iso(addDays(today, -21)), 'Faire courir les personnages dans tous les plans', 'effet négatif sur 6 vidéos', 'abandonnee']];
+  raw.props = [[1, iso(addDays(today, -1)), 'Ajouter une action « chuchote »', 'Le personnage se penche vers un autre, main près de la bouche : utile pour les secrets du village (12 histoires en parlent).', 'proposee', ''],
+    [2, iso(addDays(today, -8)), 'Caméra qui tourne autour du personnage à la chute', 'Un demi-tour lent de la caméra sur le dernier plan.', 'appliquee', 'Nouveau type de caméra « orbite » ajouté.']];
+  raw.journal = [[iso(addDays(today, -7)) + ' 11:02', 'bilan', 'Les chutes inquiétantes gardent 68 % des spectateurs contre 57 % pour les absurdes. Le panneau montré tôt aide nettement. Les plans larges du milieu font décrocher.'],
+    [iso(addDays(today, -7)) + ' 11:02', 'lecon+', 'Finir sur un gros plan de Nino qui regarde la caméra — abonnés gagnés x1,6 sur 8 vidéos'],
+    [iso(addDays(today, -7)) + ' 11:02', 'tons', 'absurde:60,inquietant:30,logique:10 → absurde:50,inquietant:40,logique:10'],
+    [iso(addDays(today, -1)) + ' 11:05', 'code', 'Appliquée : Caméra qui tourne autour du personnage à la chute']];
+  raw.prod.push([iso(addDays(today, -1)) + ' 21:40', iso(addDays(today, 3)), IDEES[13], 'a_verifier', 51, 'controle', 'plan 6 : tom caché par nino (70 % du plan) ; note 4/10']);
+  raw.reglages = [['mode_publication', 'programme', ''], ['heure_publication', '18:00', ''], ['avance_jours', 15, ''], ['auto_approuver_si_vide', 'true', ''], ['voix', 'fr-FR-RemyMultilingualNeural', ''], ['debit_voix', '+8%', ''], ['ia', 'claude', ''], ['claude_modele', 'sonnet', ''], ['volume_musique_db', -22, ''], ['qualite_rendu', 'equilibre', ''], ['agent_auto', 'true', ''], ['agent_exploration', 0.2, ''], ['agent_min_videos', 1, ''], ['poids_tons', 'absurde:50,inquietant:40,logique:10', '']];
   const now = () => { const d = new Date(); return iso(d) + ' ' + d.toTimeString().slice(0, 8) };
   raw.pilotage = [['commande', ''], ['etat', 'production'], ['idee', IDEES[12]], ['etape', 'rendu'], ['progression', '612/1920 · reste 31 min'], ['maj', now()], ['message', '']];
   let data = parse(raw), sim = null;
@@ -310,7 +337,7 @@ function demo() {
         const v = data.idees.find(o => o.statut === 'en_cours');
         if (v) { v.statut = 'programmee'; v.id_youtube = 'demo' + v.id; data.videos.push([v.id_youtube, v.date, v.idee, 0, 0, 0, '', '', 0, '']); data.prod.push([now().slice(0, 16), v.date, v.idee, 'ok', 18.4, 'publication', '']) }
         const next = data.idees.find(o => o.statut === 'en_cours') || data.idees.find(o => o.statut === 'approuvee');
-        if (next) { next.statut = 'en_cours'; next.date = next.date || prochainJourLibre(); step = 0; img = 0; pil('idee', next.idee); pil('etape', 'script') }
+        if (next) { next.statut = 'en_cours'; next.date = next.date || prochainJourLibre(); step = 0; img = 0; pil('idee', next.idee); pil('etape', 'histoire') }
         else { pil('etat', 'veille'); pil('etape', ''); pil('message', 'Réserve à jour'); clearInterval(sim) }
       }
       api.onTick?.();
@@ -319,11 +346,12 @@ function demo() {
   return {
     demo: true, load: async () => data,
     saveIdee: async () => {}, addIdee: async o => { o._l = data.idees.length + 2; data.idees.push(o) },
-    saveReglage: async () => {}, retirerVideo: async () => {},
+    saveReglage: async () => {}, retirerVideo: async () => {}, saveCell: async () => {},
     commande: async c => {
       pil('commande', c);
-      if (c === 'lancer') { pil('commande', ''); pil('etat', 'production'); const nx = data.idees.find(o => o.statut === 'en_cours') || data.idees.find(o => o.statut === 'approuvee'); if (nx) { nx.statut = 'en_cours'; nx.date = nx.date || prochainJourLibre(); pil('idee', nx.idee); pil('etape', 'script') } simuler() }
+      if (c === 'lancer') { pil('commande', ''); pil('etat', 'production'); const nx = data.idees.find(o => o.statut === 'en_cours') || data.idees.find(o => o.statut === 'approuvee'); if (nx) { nx.statut = 'en_cours'; nx.date = nx.date || prochainJourLibre(); pil('idee', nx.idee); pil('etape', 'histoire') } simuler() }
       if (c === 'stats') { pil('commande', ''); pil('message', 'Stats à jour') }
+      if (c === 'bilan') { pil('commande', ''); data.journal.push([now().slice(0, 16), 'bilan', 'Bilan de démonstration : rien de nouveau depuis dimanche, les leçons actives tiennent.']) }
     },
     start() { if (data.pilotage.etat.v === 'production') simuler() }
   };
@@ -352,7 +380,7 @@ function reserve() {
 }
 
 // ---------- vues ----------
-const VUES = [['dash', 'Tableau de bord', 'dash'], ['idees', 'Idées', 'idea'], ['videos', 'Vidéos', 'video'], ['prod', 'Production', 'prod'], ['reglages', 'Réglages', 'gear']];
+const VUES = [['dash', 'Accueil', 'dash'], ['idees', 'Idées', 'idea'], ['videos', 'Vidéos', 'video'], ['prod', 'Production', 'prod'], ['agent', 'Agent', 'agent'], ['reglages', 'Réglages', 'gear']];
 let vue = VUES.some(v => v[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dash', filtre = store.get('filtre', 'proposee');
 
 function shell(contenu, titre, actions = '') {
@@ -410,7 +438,7 @@ function courbe() {
   new ResizeObserver(draw).observe(s); draw();
 }
 
-const LIBELLE = {proposee: 'À valider', approuvee: 'Approuvées', en_cours: 'En cours', programmee: 'Faites', a_refaire: 'À refaire', ecartee: 'Écartées', rejetee: 'Rejetées'};
+const LIBELLE = {proposee: 'À valider', approuvee: 'Approuvées', en_cours: 'En cours', programmee: 'Faites', a_verifier: 'À vérifier', a_refaire: 'À refaire', ecartee: 'Écartées', rejetee: 'Rejetées'};
 function vueIdees() {
   const c = s => D.idees.filter(o => o.statut === s).length;
   const liste = D.idees.filter(o => o.statut === filtre).sort((a, b) => num(b.priorite) - num(a.priorite) || num(a.id) - num(b.id));
@@ -436,19 +464,27 @@ function vueVideos() {
   const prog = D.idees.filter(o => o.statut === 'programmee' && o.date >= auj).sort((a, b) => a.date.localeCompare(b.date));
   const pub = D.videos.filter(v => String(v[1]) < auj).sort((a, b) => String(b[1]).localeCompare(String(a[1])));
   const date = s => { const d = new Date(s + 'T12:00'); return `<div class="date">${d.getDate()}<small>${JOURS[d.getDay()]} ${MOIS[d.getMonth()]}</small></div>` };
+  const fiche = j => D.fiches.find(f => f.date === String(j));
+  const averif = D.idees.filter(o => o.statut === 'a_verifier');
+  const raison = o => { const p = [...D.prod].reverse().find(x => x[3] === 'a_verifier' && x[2] === o.idee); return p ? p[6] : '' };
+  const etoiles = f => f ? `<span class="stars" role="group" aria-label="Ta note">${[1, 2, 3, 4, 5].map(n => `<button data-act="note" data-l="${f._l}" data-n="${n}" aria-pressed="${num(f.ta_note) >= n}" aria-label="${n} sur 5">★</button>`).join('')}</span>
+    <button class="ic" data-act="comm" data-l="${f._l}" aria-label="Commenter" title="${esc(f.ton_commentaire || 'Ajouter un commentaire')}">${ic('edit')}</button>` : '–';
   return shell(`
+  ${averif.length ? `<section style="margin-bottom:28px"><h2>À vérifier</h2><p class="mute" style="font-size:13px">Le contrôle qualité les a refusées deux fois. Regarde « final.mp4 » dans le dossier de la vidéo sur le PC, puis décide.</p>
+  <div class="list">${averif.map(o => `<div class="item">${date(o.date)}<div><div class="txt">${esc(o.idee)}</div><div class="meta">${esc(raison(o))}</div></div>
+    <div class="acts"><button class="btn sm red" data-act="qc" data-v="qc_ok" data-id="${esc(o.id)}">${ic('ok')}Publier quand même</button><button class="btn sm" data-act="qc" data-v="a_refaire" data-id="${esc(o.id)}">${ic('refresh')}Refaire</button></div></div>`).join('')}</div></section>` : ''}
   <section><div class="head" style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>À venir</h2><span class="mute">${prog.length} vidéo${prog.length > 1 ? 's' : ''} · mise en ligne à ${esc(reg('heure_publication') || '18:00')} · ${reg('mode_publication') === 'prive' ? 'mode privé : rien ne sera public sans toi' : 'publication automatique'}</span></div>
   <div class="list">${prog.length ? prog.map(o => `<div class="item">${date(o.date)}<div><div class="txt">${esc(par[o.id_youtube]?.[2] || o.idee)}</div><div class="meta">Idée #${esc(o.id)}</div></div>
     <div class="acts">${o.id_youtube.startsWith('demo') ? '' : `<a class="btn sm" href="https://youtu.be/${esc(o.id_youtube)}" target="_blank" rel="noopener">${ic('play')}Regarder</a>`}<button class="btn sm" data-act="rejeter" data-id="${esc(o.id)}">${ic('no')}Rejeter</button></div></div>`).join('') : '<div class="empty">Aucune vidéo programmée. Lance la production depuis l\'onglet Production.</div>'}</div></section>
-  <section class="section"><h2>Publiées</h2><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Date</th><th>Titre</th><th class="n">Vues</th><th class="n">Likes</th><th class="n">Durée vue</th><th class="n">% vu</th><th class="n">Abonnés</th></tr></thead>
-  <tbody>${pub.length ? pub.map(v => `<tr><td data-l="Date">${esc(jourCourt(String(v[1])))}</td><td data-l="Titre">${v[9] ? `<a href="${esc(v[9])}" target="_blank" rel="noopener">${esc(v[2])}</a>` : esc(v[2])}</td><td class="n" data-l="Vues">${nf(v[3])}</td><td class="n" data-l="Likes">${nf(v[4])}</td><td class="n" data-l="Durée vue">${v[6] === '' ? '–' : nf(v[6]) + ' s'}</td><td class="n" data-l="% vu">${v[7] === '' ? '–' : nf(v[7]) + ' %'}</td><td class="n" data-l="Abonnés">+${nf(v[8])}</td></tr>`).join('') : '<tr><td colspan="7" class="mute">Pas encore de vidéo publiée.</td></tr>'}</tbody></table></div>
+  <section class="section"><h2>Publiées</h2><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Date</th><th>Titre</th><th class="n">Vues</th><th class="n">Likes</th><th class="n">Durée vue</th><th class="n">% vu</th><th class="n">Abonnés</th><th class="n">Claude</th><th>Ta note</th></tr></thead>
+  <tbody>${pub.length ? pub.map(v => `<tr><td data-l="Date">${esc(jourCourt(String(v[1])))}</td><td data-l="Titre">${v[9] ? `<a href="${esc(v[9])}" target="_blank" rel="noopener">${esc(v[2])}</a>` : esc(v[2])}</td><td class="n" data-l="Vues">${nf(v[3])}</td><td class="n" data-l="Likes">${nf(v[4])}</td><td class="n" data-l="Durée vue">${v[6] === '' ? '–' : nf(v[6]) + ' s'}</td><td class="n" data-l="% vu">${v[7] === '' ? '–' : nf(v[7]) + ' %'}</td><td class="n" data-l="Abonnés">+${nf(v[8])}</td><td class="n" data-l="Claude" title="${esc(fiche(v[1])?.resume || '')}">${fiche(v[1])?.note_claude ? esc(fiche(v[1]).note_claude) + '/10' : '–'}</td><td data-l="Ta note">${etoiles(fiche(v[1]))}</td></tr>`).join('') : '<tr><td colspan="9" class="mute">Pas encore de vidéo publiée.</td></tr>'}</tbody></table></div>
   <p class="mute" style="font-size:13px">Durée et % regardés arrivent avec 2 à 3 jours de retard (YouTube Analytics).</p></section>`, 'Vidéos');
 }
 
 function vueProd() {
   const pc = pcEtat(), cur = STEPS.indexOf(pc.etape), [a, b] = pc.prog.split('/').map(Number);
   const steps = STEPS.map((s, i) => `<div class="step ${pc.prod && i < cur ? 'done' : pc.prod && i === cur ? 'cur' : ''}"><i>${pc.prod && i === cur ? `<b style="width:${s === 'rendu' && b ? Math.round(100 * a / b) : 50}%"></b>` : ''}</i>${['Histoire', 'Voix', 'Rendu 3D', 'Montage', 'Contrôle', 'Mise en ligne'][i]}</div>`).join('');
-  const etat = pc.prod ? 'Production en cours' : pc.enLigne ? 'PC en veille, prêt' : 'PC éteint';
+  const etat = pc.prod ? 'Production en cours' : pc.enLigne && D.pilotage.etat?.v === 'bilan' ? "Bilan de l'agent en cours" : pc.enLigne ? 'PC en veille, prêt' : 'PC éteint';
   const attente = pc.commande ? `<p class="warn">Commande « ${esc(pc.commande)} » en attente : le PC l'exécutera ${pc.enLigne ? "dans la minute" : 'à son prochain démarrage'}.</p>` : '';
   const journal = [...D.prod].reverse().slice(0, 40);
   const R = reserve(), libres = R.filter(s => !s.o).length;
@@ -465,7 +501,7 @@ function vueProd() {
       <p class="mute" style="font-size:13px;margin:0">Le PC doit être allumé, avec la tâche « veille » lancée à l'ouverture de session. Sinon, la commande attend son prochain démarrage.</p></section>
   </div>
   <section class="section"><h2>Journal de production</h2><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Début</th><th>Idée</th><th>Résultat</th><th class="n">Durée</th><th>Étape</th><th>Détail</th></tr></thead>
-  <tbody>${journal.length ? journal.map(p => `<tr><td data-l="Début" style="white-space:nowrap">${esc(String(p[0]))}</td><td data-l="Idée">${esc(p[2])}</td><td data-l="Résultat"><span class="badge b-${esc(p[3])}">${esc({ok: 'Réussie', erreur: 'Erreur', controle_echoue: 'Contrôle', arretee: 'Arrêtée', test: 'Test'}[p[3]] || p[3])}</span></td><td class="n" data-l="Durée">${nf(p[4])} min</td><td data-l="Étape">${esc(p[5])}</td><td data-l="Détail" class="mute">${esc(p[6])}</td></tr>`).join('') : '<tr><td colspan="6" class="mute">Aucune production pour l\'instant.</td></tr>'}</tbody></table></div></section>`, 'Production');
+  <tbody>${journal.length ? journal.map(p => `<tr><td data-l="Début" style="white-space:nowrap">${esc(String(p[0]))}</td><td data-l="Idée">${esc(p[2])}</td><td data-l="Résultat"><span class="badge b-${esc(p[3])}">${esc({ok: 'Réussie', erreur: 'Erreur', controle_echoue: 'Contrôle', arretee: 'Arrêtée', test: 'Test', refaite: 'Refaite', a_verifier: 'À vérifier'}[p[3]] || p[3])}</span></td><td class="n" data-l="Durée">${nf(p[4])} min</td><td data-l="Étape">${esc(p[5])}</td><td data-l="Détail" class="mute">${esc(p[6])}</td></tr>`).join('') : '<tr><td colspan="6" class="mute">Aucune production pour l\'instant.</td></tr>'}</tbody></table></div></section>`, 'Production');
 }
 
 const VOIX = [['fr-FR-HenriNeural', 'Henri (homme)'], ['fr-FR-RemyMultilingualNeural', 'Rémy (homme)'], ['fr-FR-DeniseNeural', 'Denise (femme)'], ['fr-FR-VivienneMultilingualNeural', 'Vivienne (femme)'], ['fr-FR-EloiseNeural', 'Éloïse (enfant)']];
@@ -482,11 +518,14 @@ function vueReglages() {
     <div class="field"><label class="check"><input type="checkbox" id="r_auto" ${String(reg('auto_approuver_si_vide')) === 'true' ? 'checked' : ''}>Prendre une idée proposée si je n'ai rien approuvé</label></div>
     <div class="field"><label>Voix de Nino</label>${VOIX.map(([v, l]) => `<label class="check"><input type="radio" name="voix" value="${v}" ${voix[0] === v ? 'checked' : ''}>${l}</label>`).join('')}</div>
     <div class="field"><label for="r_debit">Vitesse de la voix</label><select id="r_debit">${['+0%', '+5%', '+8%', '+10%', '+15%', '+20%'].map(v => `<option ${reg('debit_voix') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div class="field"><label>Qualité du rendu 3D</label>${seg('qualite_rendu', [['max', 'Max'], ['equilibre', 'Équilibre'], ['rapide', 'Rapide'], ['eclair', 'Éclair']])}<div class="help">Compare-les avec « python studio\\test_vitesse.py » : temps par Short et planche côte à côte.</div></div>
+    <div class="field"><label>Leçons de l'agent</label>${seg('agent_auto', [['true', 'Appliquées seules'], ['false', 'Je valide d\'abord']])}</div>
+    <div class="field"><label>Exploration</label>${seg('agent_exploration', [['0', 'Aucune'], ['0.1', '1 sur 10'], ['0.2', '1 sur 5'], ['0.33', '1 sur 3']])}<div class="help">Part des vidéos qui essaient volontairement autre chose, pour découvrir ce qui marche.</div></div>
     <div class="field"><label>Écriture des scripts</label>${seg('ia', [['claude', 'Claude (Pro)'], ['ollama', 'Ollama (local)']])}</div>
     <div class="field"><label>Modèle Claude</label>${seg('claude_modele', [['haiku', 'Haiku (léger)'], ['sonnet', 'Sonnet'], ['opus', 'Opus (fort)']])}<div class="help">Plus le modèle est fort, plus il consomme ton quota Pro.</div></div>
     <div class="field"><label for="r_vol">Volume de la musique : <span id="volV">${esc(reg('volume_musique_db'))}</span> dB</label><input type="range" id="r_vol" min="-35" max="-10" step="1" value="${esc(reg('volume_musique_db'))}" style="width:100%;accent-color:var(--red)"></div>
     <div><button class="btn red">Enregistrer</button></div>
-    <p class="mute" style="font-size:13px;margin:0">Pris en compte au prochain lancement de la production. Le héros et le ton se règlent dans la skill « auteur-et-si ».</p>
+    <p class="mute" style="font-size:13px;margin:0">Pris en compte au prochain lancement de la production. Les règles d'écriture sont dans la skill « auteur-kalbi » ; l'agent y ajoute ses leçons.</p>
   </form></section>
   <section class="panel"><form class="form" id="cfgForm"><h3>Connexion</h3>
     <div class="field"><label for="c_client">ID client OAuth (application Web)</label><input type="text" id="c_client" value="${esc(cfg.clientId || '')}" autocomplete="off"></div>
@@ -496,7 +535,41 @@ function vueReglages() {
 }
 
 // ---------- rendu et actions ----------
-const RENDU = {dash: vueDash, idees: vueIdees, videos: vueVideos, prod: vueProd, reglages: vueReglages};
+function vueAgent() {
+  const auj = iso(new Date()), limite = iso(addDays(new Date(), -7));
+  const mures = D.videos.filter(v => String(v[1]) <= limite).length, mini = num(reg('agent_min_videos')) || 20;
+  const bilans = D.journal.filter(j => j[1] === 'bilan'), dernier = bilans[bilans.length - 1];
+  const tons = Object.fromEntries(String(reg('poids_tons') || 'absurde:60,inquietant:30,logique:10').split(',').map(x => x.split(':')).map(([k, v]) => [k, num(v)]));
+  const COUL = {absurde: 'var(--red)', inquietant: 'var(--blue)', logique: 'var(--green)'};
+  const lecon = l => `<div class="item"><span class="badge b-${esc(l.statut)}">${{active: 'Active', proposee: 'À valider', abandonnee: 'Abandonnée', supprimee: 'Supprimée'}[l.statut] || esc(l.statut)}</span>
+    <div><div class="txt">${esc(l.texte)}</div><div class="meta">${esc(jourCourt(l.date))}${l.justification ? ' · ' + esc(l.justification) : ''}</div></div>
+    <div class="acts">${l.statut === 'proposee' ? `<button class="ic ok" data-act="lecon" data-v="active" data-l="${l._l}" aria-label="Valider la leçon">${ic('ok')}</button>` : ''}${['active', 'proposee'].includes(l.statut) ? `<button class="ic no" data-act="lecon" data-v="supprimee" data-l="${l._l}" aria-label="Supprimer la leçon">${ic('no')}</button>` : ''}</div></div>`;
+  const prop = p => `<div class="item"><span class="badge b-${esc(p.statut)}">${{proposee: 'Proposée', acceptee: 'Acceptée', refusee: 'Refusée', appliquee: 'Appliquée', echec: 'Échec'}[p.statut] || esc(p.statut)}</span>
+    <div><div class="txt">${esc(p.titre)}</div><div class="meta">${esc(p.detail)}${p.resultat ? `<br>→ ${esc(p.resultat)}` : ''}</div></div>
+    <div class="acts">${p.statut === 'proposee' ? `<button class="btn sm red" data-act="prop" data-v="acceptee" data-l="${p._l}">${ic('ok')}Accepter</button><button class="btn sm" data-act="prop" data-v="refusee" data-l="${p._l}">${ic('no')}Refuser</button>` : ''}</div></div>`;
+  const actives = D.lecons.filter(l => ['active', 'proposee'].includes(l.statut)), anciennes = D.lecons.filter(l => !['active', 'proposee'].includes(l.statut));
+  const TYPES = {bilan: 'Bilan', 'lecon+': 'Leçon ajoutée', 'lecon-': 'Leçon retirée', tons: 'Mélange des tons', duree: 'Durée visée', code: 'Moteur 3D'};
+  return shell(`
+  <div class="live">
+    <section class="panel"><div class="mute" style="font-size:13px">${dernier ? 'Dernier bilan : ' + esc(String(dernier[0])) : 'Aucun bilan pour l\'instant'}</div>
+      <p style="margin:8px 0 0">${dernier ? esc(dernier[2]) : 'Le bilan se fait chaque dimanche, avec la compilation.'}</p>
+      <p class="mute" style="font-size:13px">${mures >= mini ? `${mures} vidéos publiées depuis 7 jours et plus : l'agent apprend.` : `${mures} / ${mini} vidéos publiées depuis 7 jours et plus : l'agent observe, il tirera ses premières leçons à ${mini}.`}</p></section>
+    <section class="panel cmds"><h3>Agent</h3>
+      <button class="btn red" data-act="cmd" data-c="bilan">${ic('refresh')}Faire le bilan maintenant</button>
+      <div><div class="mute" style="font-size:13px">Mélange des chutes</div><div class="bars">${Object.entries(tons).map(([k, v]) => `<i style="width:${v}%;background:${COUL[k] || 'var(--mute)'}"></i>`).join('')}</div>
+      <div class="mute" style="font-size:13px">${Object.entries(tons).map(([k, v]) => `${esc(k)} ${nf(v)} %`).join(' · ')} · durée visée ${esc(reg('duree_cible') || 75)} s</div></div>
+      <p class="mute" style="font-size:13px;margin:0">Leçons ${String(reg('agent_auto')) === 'false' ? 'validées par toi' : 'appliquées seules'}, exploration ${Math.round(num(reg('agent_exploration') || 0.2) * 100)} % : réglable dans Réglages.</p></section>
+  </div>
+  <section class="section"><h2>Leçons d'écriture</h2><p class="mute" style="font-size:13px">Claude les applique à chaque nouvelle histoire. Supprime celles avec lesquelles tu n'es pas d'accord : elles ne reviendront pas.</p>
+    <div class="list">${actives.length ? actives.map(lecon).join('') : '<div class="empty">Pas encore de leçon.</div>'}</div>
+    ${anciennes.length ? `<details style="margin-top:10px"><summary class="mute">${anciennes.length} ancienne${anciennes.length > 1 ? 's' : ''}</summary><div class="list">${anciennes.map(lecon).join('')}</div></details>` : ''}</section>
+  <section class="section"><h2>Propositions pour le moteur 3D</h2><p class="mute" style="font-size:13px">Une proposition acceptée est codée par Claude sur le PC, testée sur un rendu de 3 images, et annulée si le test échoue.</p>
+    <div class="list">${D.props.length ? [...D.props].reverse().map(prop).join('') : '<div class="empty">Aucune proposition.</div>'}</div></section>
+  <section class="section"><h2>Journal de l'agent</h2><div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Date</th><th>Quoi</th><th>Détail</th></tr></thead>
+  <tbody>${D.journal.length ? [...D.journal].reverse().slice(0, 40).map(j => `<tr><td data-l="Date" style="white-space:nowrap">${esc(String(j[0]))}</td><td data-l="Quoi">${esc(TYPES[j[1]] || j[1])}</td><td data-l="Détail" class="mute">${esc(j[2])}</td></tr>`).join('') : '<tr><td colspan="3" class="mute">Rien pour l\'instant.</td></tr>'}</tbody></table></div></section>`, 'Agent');
+}
+
+const RENDU = {dash: vueDash, idees: vueIdees, videos: vueVideos, prod: vueProd, agent: vueAgent, reglages: vueReglages};
 function render() {
   const y = window.scrollY, focus = document.activeElement?.id;
   $('#root').innerHTML = RENDU[vue]();
@@ -530,16 +603,24 @@ document.addEventListener('click', async e => {
     if (!await confirmer('Rejeter cette vidéo ?', `« ${o.idee} » repasse en privé sur YouTube (rien n'est supprimé). Une autre vidéo sera produite pour le ${jourCourt(o.date)}.`)) return;
     return agir(async () => { if (o.id_youtube) await api.retirerVideo(o.id_youtube); o.statut = 'rejetee'; await api.saveIdee(o) }, 'Vidéo rejetée');
   }
+  if (act === 'note') { const f = D.fiches.find(x => x._l === num(b.dataset.l)); f.ta_note = b.dataset.n; return agir(() => api.saveCell('Fiches', 'K' + f._l, num(f.ta_note)), 'Note enregistrée') }
+  if (act === 'comm') { const f = D.fiches.find(x => x._l === num(b.dataset.l)); b.closest('td').innerHTML = `<form class="add" data-comm="${f._l}" style="margin:0"><input type="text" id="comm_${f._l}" value="${esc(f.ton_commentaire)}" maxlength="200" placeholder="Ce qui t'a plu ou gêné" aria-label="Ton commentaire"><button class="btn sm red">OK</button></form>`; return $('#comm_' + f._l).focus() }
+  if (act === 'lecon') { const l = D.lecons.find(x => x._l === num(b.dataset.l)); l.statut = b.dataset.v; return agir(() => api.saveCell('Leçons', 'E' + l._l, l.statut), l.statut === 'active' ? 'Leçon validée' : 'Leçon supprimée : elle ne reviendra pas') }
+  if (act === 'prop') { const q = D.props.find(x => x._l === num(b.dataset.l)); q.statut = b.dataset.v; return agir(() => api.saveCell('Propositions', 'E' + q._l, q.statut), q.statut === 'acceptee' ? 'Acceptée : le PC la codera au prochain lancement' : 'Proposition refusée') }
+  if (act === 'qc') {
+    if (b.dataset.v === 'qc_ok') return agir(async () => { o.statut = 'qc_ok'; await api.saveIdee(o) }, 'Elle sera publiée au prochain lancement');
+    return agir(() => setStatut(o, 'a_refaire'), 'Elle sera refaite au prochain lancement');
+  }
   if (act === 'cmd') {
     const c = b.dataset.c, l = D.pilotage.commande?._l; if (!l) return toast('Onglet Pilotage introuvable : lance run.py --init-sheet');
-    return agir(async () => { await api.commande(c, l); if (!api.demo) D.pilotage.commande.v = c }, {lancer: 'Production demandée', arreter: 'Arrêt demandé', stats: 'Mise à jour demandée'}[c]);
+    return agir(async () => { await api.commande(c, l); if (!api.demo) D.pilotage.commande.v = c }, {lancer: 'Production demandée', arreter: 'Arrêt demandé', stats: 'Mise à jour demandée', bilan: 'Bilan demandé'}[c]);
   }
   if (act === 'deco') { store.set('cfg', {}); store.set('token', null); location.hash = ''; location.reload() }
   if (act === 'demo') return lancerDemo();
 });
 document.addEventListener('demo', () => lancerDemo());
 async function lancerDemo() {
-  { api = demo(); D = await api.load(); api.onTick = () => { if (['prod', 'dash', 'videos', 'idees'].includes(vue) && !document.querySelector('.add input:focus,[data-edit]')) render() }; api.start(); render() }
+  { api = demo(); D = await api.load(); api.onTick = () => { if (['prod', 'dash', 'videos', 'idees', 'agent'].includes(vue) && !document.querySelector('.add input:focus,[data-edit],[data-comm]')) render() }; api.start(); render() }
 }
 
 document.addEventListener('submit', async e => {
@@ -549,6 +630,7 @@ document.addEventListener('submit', async e => {
     const o = {id: String(Math.max(0, ...D.idees.map(x => num(x.id))) + 1), idee: t, statut: 'approuvee', date: '', id_youtube: '', priorite: 0};
     return agir(async () => { await api.addIdee(o); if (!api.demo) await recharger(true); filtre = 'approuvee' }, 'Idée ajoutée et approuvée');
   }
+  if (f.dataset.comm) { const fi = D.fiches.find(x => x._l === num(f.dataset.comm)); fi.ton_commentaire = f.querySelector('input').value.trim(); return agir(() => api.saveCell('Fiches', 'L' + fi._l, fi.ton_commentaire), 'Commentaire enregistré') }
   if (f.dataset.edit) { const o = idee(f.dataset.edit); o.idee = f.querySelector('input').value.trim() || o.idee; return agir(() => api.saveIdee(o), 'Idée modifiée') }
   if (f.id === 'regForm') {
     const set = (k, v) => { const r = D.reglages.find(x => x.cle === k); if (r) r.valeur = v };
