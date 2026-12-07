@@ -241,7 +241,19 @@ function parse(raw) {
 function google(cfg) {
   let token = store.get('token'), client = null;
   const base = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(cfg.sheetId)}/values`;
-  const scope = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/youtube';
+  // Sheet seul, sur le compte Gmail : la chaîne de marque Kalby n'a pas accès à Sheets (« Service non disponible »).
+  // YouTube est demandé à part, seulement pour « Rejeter », sur la chaîne Kalby.
+  const scope = 'https://www.googleapis.com/auth/spreadsheets';
+  let tokYt = null, clientYt = null;
+  async function authYt() {
+    if (tokYt && tokYt.exp > Date.now() + 60000) return tokYt.t;
+    await loadGis();
+    return new Promise((ok, ko) => {
+      clientYt = clientYt || google.accounts.oauth2.initTokenClient({client_id: cfg.clientId, scope: 'https://www.googleapis.com/auth/youtube', callback: () => {}});
+      clientYt.callback = r => { if (r.error) return ko(new Error(r.error)); tokYt = {t: r.access_token, exp: Date.now() + r.expires_in * 1000}; ok(tokYt.t) };
+      clientYt.requestAccessToken({prompt: 'select_account'});  // choisir la chaîne Kalby
+    });
+  }
   const loadGis = () => new Promise((ok, ko) => { if (window.google?.accounts) return ok();
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => ko(new Error('Connexion Google indisponible ici')); document.head.append(s) });
   const valide = () => token && token.exp > Date.now() + 60000;
@@ -284,7 +296,14 @@ function google(cfg) {
     saveReglage: r => put(`'Réglages'!B${r._l}`, [[r.valeur]]),
     commande: (c, l) => put(`'Pilotage'!B${l}`, [[c]]),
     // la vidéo repasse en privé, sans date : rien n'est supprimé, tu peux la republier depuis YouTube Studio
-    retirerVideo: id => call('https://www.googleapis.com/youtube/v3/videos?part=status', {method: 'PUT', body: JSON.stringify({id, status: {privacyStatus: 'private', selfDeclaredMadeForKids: false}})})
+    async retirerVideo(id) {
+      const r = await fetch('https://www.googleapis.com/youtube/v3/videos?part=status', {method: 'PUT',
+        headers: {Authorization: 'Bearer ' + await authYt(), 'Content-Type': 'application/json'},
+        body: JSON.stringify({id, status: {privacyStatus: 'private', selfDeclaredMadeForKids: false}})});
+      if (r.status === 401) tokYt = null;  // jeton YouTube révoqué : nouvelle demande au prochain « Rejeter »
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error?.message || 'Erreur ' + r.status);
+      return r.json();
+    }
   };
 }
 
