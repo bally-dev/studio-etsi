@@ -157,9 +157,39 @@ dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);
 dialog::backdrop{background:#000a}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .demo{background:color-mix(in srgb,var(--orange) 16%,var(--s1));border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px}
+/* liste de tâches (panneau de droite, tiroir sur petit écran) */
+.app.t-open{grid-template-columns:220px minmax(0,1fr) 340px}
+.tasks{display:none;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--s1);border-left:1px solid var(--line);padding:20px 16px 32px}
+.t-open .tasks{display:block}
+.tasks .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tasks .hd h2{flex:1}
+.tasks .maj{font-size:12px;color:var(--mute);margin-bottom:14px}
+.tasks .chips{margin-bottom:14px}
+.tasks .chip{min-height:36px;padding:0 12px;font-size:13px}
+.tasks h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 8px}
+.tk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}
+.tk input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--green);cursor:pointer}
+.tk .ok{color:var(--green);flex:none;width:18px;height:18px}
+.tk small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.tk .moi{color:var(--green)}
+.piste{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--bg)}
+.piste summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:14px;list-style:none;display:flex;gap:10px;align-items:baseline}
+.piste summary::-webkit-details-marker{display:none}
+.piste summary::before{content:'+';color:var(--red);font:800 16px Archivo,sans-serif;flex:none}
+.piste[open] summary::before{content:'–'}
+.piste .gain{margin-left:auto;flex:none}
+.piste div{padding:0 14px 12px;font-size:13px;color:var(--mute)}
+.piste p{margin:0 0 8px}.piste b{color:var(--ink);font-weight:600}
+.t-back{display:none}
+@media(max-width:1200px){
+.app.t-open{grid-template-columns:220px minmax(0,1fr)}
+.tasks{position:fixed;right:0;top:0;bottom:0;width:min(380px,100%);height:auto;z-index:60;box-shadow:-12px 0 40px #0008}
+.t-open .t-back{display:block;position:fixed;inset:0;background:#0008;z-index:55;border:0}
+}
 @media(max-width:1000px){.slots{grid-template-columns:repeat(8,minmax(0,1fr))}.live{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
-.app{grid-template-columns:minmax(0,1fr)}
+.app,.app.t-open{grid-template-columns:minmax(0,1fr)}
+.tasks{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 .side{display:none}
 .main{padding:16px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
 .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--s1) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -204,6 +234,7 @@ const ICON = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>', play: '<path d="M7 4v16l13-8z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
   agent: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5"/>'
 };
 const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
@@ -384,12 +415,99 @@ function reserve() {
 const VUES = [['dash', 'Accueil', 'dash'], ['idees', 'Idées', 'idea'], ['videos', 'Vidéos', 'video'], ['prod', 'Production', 'prod'], ['agent', 'Agent', 'agent'], ['reglages', 'Réglages', 'gear']];
 let vue = VUES.some(v => v[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'dash', filtre = store.get('filtre', 'proposee');
 
+// ---------- liste de tâches (mise à jour à la main avec le compte rendu) ----------
+const TACHES = {
+  maj: '7 déc. 2026, version maj11',
+  fait: [
+    ['Chaîne d\'automatisation complète', 'Testée de bout en bout avec faux Blender, fausse voix, faux Claude et faux Google'],
+    ['Premier vrai rendu sur le PC', 'Il a déclenché la refonte « style Kolzy »'],
+    ['Musiques installées, Claude Code connecté sur le PC', ''],
+    ['Style Kolzy', 'Bouche qui parle, créatures, nouveaux lieux, caméras vives, sous-titres pop, casting récurrent'],
+    ['Construction de la scène 10 fois plus rapide', '48–70 s → 2–6 s, foules clonées'],
+    ['Pré-contrôle sur aperçu', 'Note /10, corrige seulement les plans fautifs, 3 tours au plus'],
+    ['Boucle de style la nuit', 'Garde un changement seulement si la note monte de 0,3'],
+    ['Étalonnage « propre »', 'Khronos PBR Neutral, saturation 1,2, halo, netteté'],
+    ['3 histoires d\'exemple vérifiées en image', 'Boulanger, garde et escargot, Nino et l\'œuf'],
+    ['Appli : agent, leçons, propositions, bouton « Améliorer le style »', 'Dans la PR #4'],
+    ['Prompts d\'analyse Kolzy (script + montage) et bible provisoire', 'Bible en pause : seulement 2 Shorts vus'],
+    ['Script preparer_kolzy.py', 'Télécharge 8 tops + 6 flops, trouve les coupes, extrait les images'],
+    ['Compte rendu complet et paquet kalbi_maj11', '']
+  ],
+  afaire: [
+    ['pc', 'maj11', 'Installer kalbi_maj11', 'Garder musique\\, client_secret.json et token.json'],
+    ['pc', 'pr4', 'Fusionner la PR #4 et fermer la #3', 'Sur GitHub, dépôt studio-etsi'],
+    ['pc', 'vitesse', 'Lancer test_vitesse.py et envoyer comparaison.png', 'Pour choisir la qualité de rendu'],
+    ['pc', 'sanspub', 'Lancer run.py --sans-publication et envoyer final.mp4', 'Vérifie Eevee, l\'étalonnage, l\'aperçu et la vraie critique (~1 h)'],
+    ['pc', 'design', 'Une première nuit avec « Améliorer le style »', 'Puis lire logs\\design\\notes.json'],
+    ['pc', 'kolzy', 'Lancer preparer_kolzy.py et déposer kolzy_data.zip', 'Ou ouvrir Chrome sur le PC pour Claude in Chrome'],
+    ['google', 'cloud', 'Google Cloud : reprendre le projet « Et si »', 'Copier client_secret.json (pas token.json), activer 3 API, publier l\'écran de consentement'],
+    ['google', 'sheet', 'Créer le Google Sheet et remplir sheet_id', ''],
+    ['google', 'valid', 'Attendre la validation de la chaîne par Google', 'Puis python run.py --init-sheet et choisir Kalbi'],
+    ['google', 'veille', 'Créer la tâche Windows « veille »', 'Ouverture de session + 5 min, pythonw run.py --veille, décocher « secteur seulement »'],
+    ['google', 'enligne', 'Mise en ligne : privé d\'abord, puis « programme »', ''],
+    ['claude', 'bible', 'Finir la bible Kolzy script + montage', 'Dès que kolzy_data.zip est là, avec les réglages JSON du pipeline'],
+    ['verif', 'eevee', 'Mesurer le vrai temps de rendu Eevee par image', 'Estimé à 1,4 s, jamais mesuré avec le nouveau style'],
+    ['verif', 'eevee2', 'Vérifier sous Eevee : bouche, flou, HDRI, étalonnage', 'Les essais ont été faits avec Cycles'],
+    ['verif', 'apercu', 'Vérifier l\'aperçu avec le vrai Blender', 'La liste -f 12,40,80 n\'a vu qu\'un faux Blender'],
+    ['verif', 'critique', 'Vérifier la stabilité des notes du critique', 'Si deux avis diffèrent de plus d\'1 point, relever la marge de 0,3'],
+    ['verif', 'youtube', 'Tester l\'envoi YouTube et YouTube Analytics en vrai', 'Possible seulement une fois la chaîne validée']
+  ],
+  groupes: {pc: 'Sur ton PC', google: 'Google et mise en ligne', claude: 'Côté Claude', verif: 'À vérifier en vrai'},
+  pistes: [
+    {t: 'Protéger la monétisation contre la règle « contenu répétitif »', g: 'Priorité 1',
+     p: 'Depuis le 16 juillet 2026, YouTube refuse de monétiser les vidéos « faites sur un modèle », répétitives, sans variation. Kalbi a une structure fixe en 6 temps, une seule voix et la même fin : c\'est exactement le profil visé, et c\'est toute la chaîne qui peut être refusée, pas une vidéo.',
+     c: 'Ajouter au validateur un contrôle de variété sur les 10 dernières histoires : type de chute, lieu, narrateur, structure. Tourner entre 4 ou 5 structures (pas seulement 6 temps). Garder une vraie histoire avec un début, un milieu et une fin, et une touche Kalbi reconnaissable (Nino, le roi).',
+     s: [['Tubefilter', 'https://www.tubefilter.com/2026/07/13/youtube-inauthentic-content-monetization-policy-update/'], ['TechCrunch', 'https://techcrunch.com/2026/07/20/youtube-clarifies-policies-around-ai-slop-and-upsetting-videos/']]},
+    {t: 'Montrer l\'absurde dès la première image', g: 'Priorité 1',
+     p: 'Le spectateur décide en 1 à 2 secondes s\'il reste. Aujourd\'hui la 1re image montre le narrateur qui se présente : l\'absurde n\'arrive qu\'à l\'oreille, et beaucoup regardent sans le son.',
+     c: 'Plan 1 = l\'image la plus folle de l\'histoire (un aperçu de la chute ou de la règle), avec le fait absurde écrit en gros dès l\'image 0. Le métier du narrateur passe au plan 2. L\'aperçu peut noter ce plan à part.',
+     s: [['1of10', 'https://1of10.com/blog/youtube-shorts-analytics/'], ['vidIQ', 'https://vidiq.com/fr/blog/post/youtube-shorts-algorithm/']]},
+    {t: 'Brancher l\'agent sur la vraie rétention', g: 'Priorité 1',
+     p: 'Le bilan hebdo regarde les vues, mais les vues comptent même les débuts de lecture. Les bons repères sont « Vue ou balayée » (70–80 % = correct) et le pourcentage moyen regardé (60–75 % pour un Short de 60 s et plus). Ce sont des repères de créateurs, pas des chiffres officiels.',
+     c: 'Le bilan classe les vidéos par pourcentage moyen regardé et pas par vues. Il compare aussi la note du critique à la vraie rétention : si elles ne vont pas ensemble, le critique se trompe et il faut changer ses critères. « Vue ou balayée » n\'est peut-être pas dans l\'API : à vérifier, sinon le noter à la main dans l\'appli.',
+     s: [['1of10', 'https://1of10.com/blog/youtube-shorts-analytics/']]},
+    {t: 'Tester un format court de 25 à 35 s', g: 'À tester',
+     p: 'Une analyse de 35 milliards de vues de Shorts trouve deux pics : environ 13 s et environ 60 s. Plus c\'est court, plus la vidéo est vue en entier et relancée, et un tour de boucle compte comme une vue. 68 s est un pari, pas un choix mesuré.',
+     c: 'Utiliser les 20 % d\'exploration de l\'agent : 1 vidéo sur 5 en version courte (règle → 1 marche d\'escalade → chute). Le bilan compare la rétention des deux formats après 20 vidéos.',
+     s: [['vidIQ', 'https://vidiq.com/fr/blog/post/youtube-shorts-algorithm/']]},
+    {t: 'Faire boucler la fin sur le début', g: 'À tester',
+     p: 'Quand la dernière image s\'enchaîne avec la première, une partie des gens revoit sans s\'en rendre compte. Le pourcentage regardé passe au-dessus de 100 %, et c\'est le signal le plus fort pour être poussé.',
+     c: 'Garder la fin sèche, mais finir sur un plan qui « rime » avec le plan 1 (même cadrage, même lieu) ou sur une phrase que la 1re phrase complète. Une règle de plus dans SKILL.md, et un contrôle dans le validateur.',
+     s: [['1of10', 'https://1of10.com/blog/youtube-shorts-analytics/']]},
+    {t: 'Miser sur les compilations longues pour gagner de l\'argent', g: 'Revenus',
+     p: 'Un Short rapporte très peu : environ 0,10 $ pour 1 000 vues en France, donc environ 100 $ pour un million de vues. Les vidéos longues paient bien plus. D\'après AIR, l\'entrée au Partenariat par les Shorts passe à 20 millions de vues en 90 jours le 1er février 2027 (chiffre à confirmer chez YouTube).',
+     c: 'Passer la compilation du dimanche à 8–10 min au moins, avec des chapitres et une vraie intro (les heures de visionnage comptent pour l\'autre voie d\'entrée). Le même rendu sert deux fois sans coût en plus.',
+     s: [['AIR', 'https://air.io/en/monetization/what-rpm-can-you-expect-from-shorts-in-2026']]},
+    {t: 'Une deuxième chaîne en anglais avec le même rendu', g: 'Revenus',
+     p: 'Les vues américaines paient environ 3 fois plus que les vues françaises (0,33 $ contre 0,10 $ pour 1 000). Le rendu 3D est l\'étape chère ; la voix et les sous-titres coûtent quelques secondes.',
+     c: 'Plus tard, une fois Kalbi lancée : traduire le JSON de l\'histoire, refaire la voix edge-tts en anglais, re-caler les plans sur la nouvelle voix et remonter. Sur une chaîne à part, pour ne pas mélanger les publics.',
+     s: [['AIR', 'https://air.io/en/monetization/what-rpm-can-you-expect-from-shorts-in-2026']]},
+    {t: 'Tester 2 titres par vidéo', g: 'À tester',
+     p: 'YouTube Studio peut tester plusieurs titres sur la même vidéo et garde le meilleur. Sur un Short, le titre compte surtout dans la recherche et la grille de la chaîne.',
+     c: 'Claude écrit 2 titres par histoire (un avec le chiffre absurde, un avec la question). Tu lances le test dans Studio. Le bilan retient quel type de titre gagne et en fait une leçon.',
+     s: [['Aide YouTube', 'https://support.google.com/youtube/answer/16391400']]}
+  ]
+};
+let tOpen = store.get('taches', innerWidth > 1200), tOnglet = store.get('tOnglet', 'afaire');
+function vueTaches() {
+  const coches = store.get('tCoches', []), ok = TACHES.afaire.filter(a => coches.includes(a[1])), reste = TACHES.afaire.filter(a => !coches.includes(a[1]));
+  const n = {fait: TACHES.fait.length + ok.length, afaire: reste.length, pistes: TACHES.pistes.length};
+  const onglets = [['fait', 'Fait'], ['afaire', 'Pas fait'], ['pistes', 'Pistes']].map(([k, l]) => `<button class="chip" data-tonglet="${k}" aria-pressed="${tOnglet === k}">${l}<b>${n[k]}</b></button>`).join('');
+  const coche = (a, c) => `<label class="tk"><input type="checkbox" data-tache="${a[1]}" ${c ? 'checked' : ''}><span>${esc(a[2])}${a[3] ? `<small>${esc(a[3])}</small>` : ''}${c ? '<small class="moi">Coché par toi</small>' : ''}</span></label>`;
+  let corps;
+  if (tOnglet === 'fait') corps = ok.map(a => coche(a, true)).join('') + TACHES.fait.map(([t, d]) => `<div class="tk"><span class="ok">${ic('ok')}</span><span>${esc(t)}${d ? `<small>${esc(d)}</small>` : ''}</span></div>`).join('');
+  else if (tOnglet === 'afaire') corps = Object.entries(TACHES.groupes).map(([g, l]) => { const a = reste.filter(x => x[0] === g); return a.length ? `<h3>${l}</h3>${a.map(x => coche(x, false)).join('')}` : '' }).join('') || '<div class="empty">Tout est fait.</div>';
+  else corps = TACHES.pistes.map(p => `<details class="piste"><summary>${esc(p.t)}<span class="badge gain">${esc(p.g)}</span></summary><div><p><b>Pourquoi.</b> ${esc(p.p)}</p><p><b>Comment.</b> ${esc(p.c)}</p><p>Sources : ${p.s.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(', ')}</p></div></details>`).join('');
+  return `<button class="t-back" data-act="taches" aria-label="Fermer la liste de tâches" tabindex="-1"></button><aside class="tasks" aria-label="Liste de tâches"><div class="hd"><h2>Tâches</h2><button class="ic" data-act="taches" aria-label="Fermer la liste de tâches">${ic('no')}</button></div><div class="maj">À jour au ${TACHES.maj}</div><div class="chips">${onglets}</div>${corps}</aside>`;
+}
+
 function shell(contenu, titre, actions = '') {
   const pc = pcEtat(), aValider = D.idees.filter(o => o.statut === 'proposee').length;
   const navs = VUES.map(([k, l, i]) => `<button class="nav" data-vue="${k}" ${vue === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${k === 'idees' && aValider ? `<span class="badge">${aValider}</span>` : ''}</button>`).join('');
   const pill = pc.prod ? `<span class="pill busy"><span class="dot"></span>PC en production</span>` : pc.enLigne ? `<span class="pill on"><span class="dot"></span>PC en ligne</span>` : `<span class="pill"><span class="dot"></span>PC éteint</span>`;
-  return `<div class="app"><nav class="side" aria-label="Sections"><div class="brand">${LOGO}Studio Kalbi</div>${navs}</nav>
-  <main class="main"><div class="top"><h1>${titre}</h1><span class="spacer"></span>${api.demo ? '<span class="demo">Mode démo : données d\'exemple</span>' : ''}${api.expire?.() ? '<button class="btn sm red" data-act="reco">Reconnecter</button>' : ''}${pill}${actions}</div>${contenu}</main>
+  const nT = TACHES.afaire.length - store.get('tCoches', []).length;
+  return `<div class="app${tOpen ? ' t-open' : ''}"><nav class="side" aria-label="Sections"><div class="brand">${LOGO}Studio Kalbi</div>${navs}</nav>
+  <main class="main"><div class="top"><h1>${titre}</h1><span class="spacer"></span>${api.demo ? '<span class="demo">Mode démo : données d\'exemple</span>' : ''}${api.expire?.() ? '<button class="btn sm red" data-act="reco">Reconnecter</button>' : ''}${pill}${actions}<button class="btn sm" data-act="taches" aria-expanded="${tOpen}">${ic('list')}Tâches<span class="badge">${nT}</span></button></div>${contenu}</main>${vueTaches()}
   <nav class="tabbar" aria-label="Sections">${navs}</nav></div>`;
 }
 
@@ -574,7 +692,10 @@ function vueAgent() {
 const RENDU = {dash: vueDash, idees: vueIdees, videos: vueVideos, prod: vueProd, agent: vueAgent, reglages: vueReglages};
 function render() {
   const y = window.scrollY, focus = document.activeElement?.id;
+  // le panneau des tâches garde sa position et ses pistes ouvertes quand l'écran se redessine
+  const ty = $('.tasks')?.scrollTop, ouvertes = [...document.querySelectorAll('.piste')].map(d => d.open);
   $('#root').innerHTML = RENDU[vue]();
+  document.querySelectorAll('.piste').forEach((d, i) => d.open = !!ouvertes[i]); if (ty && $('.tasks')) $('.tasks').scrollTop = ty;
   if (vue === 'dash') courbe();
   window.scrollTo(0, y); if (focus && $('#' + focus)) $('#' + focus).focus();
 }
@@ -589,7 +710,9 @@ document.addEventListener('click', async e => {
   const nav = e.target.closest('[data-vue]'); if (nav) { vue = nav.dataset.vue; history.replaceState(null, '', '#' + vue); render(); window.scrollTo(0, 0); return }
   const f = e.target.closest('[data-filtre]'); if (f) { filtre = f.dataset.filtre; store.set('filtre', filtre); render(); return }
   const sg = e.target.closest('[data-reg]'); if (sg) { const r = D.reglages.find(x => x.cle === sg.dataset.reg); if (r) { r.valeur = sg.dataset.v; render() } return }
+  const to = e.target.closest('[data-tonglet]'); if (to) { tOnglet = to.dataset.tonglet; store.set('tOnglet', tOnglet); render(); return }
   const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'taches') { tOpen = !tOpen; store.set('taches', tOpen); render(); return }
   const act = b.dataset.act, o = D && b.dataset.id ? idee(b.dataset.id) : null;
   if (act === 'reload') return recharger();
   if (act === 'reco') { try { await api.auth(true); await recharger() } catch (e) { toast(e.message) } return }
@@ -648,6 +771,8 @@ document.addEventListener('submit', async e => {
   }
 });
 document.addEventListener('input', e => { if (e.target.id === 'r_vol') $('#volV').textContent = e.target.value });
+document.addEventListener('change', e => { const t = e.target.dataset?.tache; if (!t) return; const c = new Set(store.get('tCoches', [])); e.target.checked ? c.add(t) : c.delete(t); store.set('tCoches', [...c]); render() });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && tOpen && innerWidth <= 1200 && !$('#dlg').open) { tOpen = false; store.set('taches', false); render() } });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (RENDU[h] && h !== vue && D) { vue = h; render() } });
 
 function ecranConnexion(erreur) {
