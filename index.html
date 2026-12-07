@@ -265,7 +265,9 @@ function google(cfg) {
     return new Promise((ok, ko) => {
       client = client || google.accounts.oauth2.initTokenClient({client_id: cfg.clientId, scope, callback: () => {}});
       client.callback = r => { if (r.error) return ko(new Error(r.error)); token = {t: r.access_token, exp: Date.now() + r.expires_in * 1000}; store.set('token', token); store.set('deja', true); ok(token.t) };
-      client.requestAccessToken({prompt: store.get('deja') ? '' : 'consent'});
+      // toujours le choix du compte : sinon Google reprend le dernier compte utilisé (la chaîne de marque Kalby,
+      // qui n'a pas accès à Sheets → « Service non disponible pour votre compte »)
+      client.requestAccessToken({prompt: store.get('deja') ? 'select_account' : 'consent select_account'});
     });
   }
   async function call(url, opt = {}) {
