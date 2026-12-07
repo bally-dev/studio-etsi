@@ -517,7 +517,7 @@ function vueReglages() {
     <div class="field"><label for="r_heure">Heure de mise en ligne</label><input type="time" id="r_heure" value="${esc(reg('heure_publication'))}"></div>
     <div class="field"><label for="r_avance">Jours d'avance</label><input type="number" id="r_avance" min="1" max="60" value="${esc(reg('avance_jours'))}"><div class="help">Nombre de vidéos programmées à l'avance. 15 = deux semaines sans allumer le PC.</div></div>
     <div class="field"><label class="check"><input type="checkbox" id="r_auto" ${String(reg('auto_approuver_si_vide')) === 'true' ? 'checked' : ''}>Prendre une idée proposée si je n'ai rien approuvé</label></div>
-    <div class="field"><label>Voix de Nino</label>${VOIX.map(([v, l]) => `<label class="check"><input type="radio" name="voix" value="${v}" ${voix[0] === v ? 'checked' : ''}>${l}</label>`).join('')}</div>
+    <div class="field"><label>Voix du narrateur</label>${VOIX.map(([v, l]) => `<label class="check"><input type="radio" name="voix" value="${v}" ${voix[0] === v ? 'checked' : ''}>${l}</label>`).join('')}</div>
     <div class="field"><label for="r_debit">Vitesse de la voix</label><select id="r_debit">${['+0%', '+5%', '+8%', '+10%', '+15%', '+20%'].map(v => `<option ${reg('debit_voix') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     <div class="field"><label>Qualité du rendu 3D</label>${seg('qualite_rendu', [['max', 'Max'], ['equilibre', 'Équilibre'], ['rapide', 'Rapide'], ['eclair', 'Éclair']])}<div class="help">Compare-les avec « python studio\\test_vitesse.py » : temps par Short et planche côte à côte.</div></div>
     <div class="field"><label>Leçons de l'agent</label>${seg('agent_auto', [['true', 'Appliquées seules'], ['false', 'Je valide d\'abord']])}</div>
