@@ -351,6 +351,7 @@ function demo() {
       pil('commande', c);
       if (c === 'lancer') { pil('commande', ''); pil('etat', 'production'); const nx = data.idees.find(o => o.statut === 'en_cours') || data.idees.find(o => o.statut === 'approuvee'); if (nx) { nx.statut = 'en_cours'; nx.date = nx.date || prochainJourLibre(); pil('idee', nx.idee); pil('etape', 'histoire') } simuler() }
       if (c === 'stats') { pil('commande', ''); pil('message', 'Stats à jour') }
+      if (c === 'design') { pil('commande', ''); data.journal.push([now().slice(0, 16), 'design', 'Style : 5.5 → 6.5/10 en 4 tours, 2 changement(s) gardé(s)']) }
       if (c === 'bilan') { pil('commande', ''); data.journal.push([now().slice(0, 16), 'bilan', 'Bilan de démonstration : rien de nouveau depuis dimanche, les leçons actives tiennent.']) }
     },
     start() { if (data.pilotage.etat.v === 'production') simuler() }
@@ -484,7 +485,7 @@ function vueVideos() {
 function vueProd() {
   const pc = pcEtat(), cur = STEPS.indexOf(pc.etape), [a, b] = pc.prog.split('/').map(Number);
   const steps = STEPS.map((s, i) => `<div class="step ${pc.prod && i < cur ? 'done' : pc.prod && i === cur ? 'cur' : ''}"><i>${pc.prod && i === cur ? `<b style="width:${s === 'rendu' && b ? Math.round(100 * a / b) : 50}%"></b>` : ''}</i>${['Histoire', 'Voix', 'Rendu 3D', 'Montage', 'Contrôle', 'Mise en ligne'][i]}</div>`).join('');
-  const etat = pc.prod ? 'Production en cours' : pc.enLigne && D.pilotage.etat?.v === 'bilan' ? "Bilan de l'agent en cours" : pc.enLigne ? 'PC en veille, prêt' : 'PC éteint';
+  const etat = pc.prod ? 'Production en cours' : pc.enLigne && D.pilotage.etat?.v === 'bilan' ? "Bilan de l'agent en cours" : pc.enLigne && D.pilotage.etat?.v === 'design' ? 'Amélioration du style en cours' : pc.enLigne ? 'PC en veille, prêt' : 'PC éteint';
   const attente = pc.commande ? `<p class="warn">Commande « ${esc(pc.commande)} » en attente : le PC l'exécutera ${pc.enLigne ? "dans la minute" : 'à son prochain démarrage'}.</p>` : '';
   const journal = [...D.prod].reverse().slice(0, 40);
   const R = reserve(), libres = R.filter(s => !s.o).length;
@@ -548,7 +549,7 @@ function vueAgent() {
     <div><div class="txt">${esc(p.titre)}</div><div class="meta">${esc(p.detail)}${p.resultat ? `<br>→ ${esc(p.resultat)}` : ''}</div></div>
     <div class="acts">${p.statut === 'proposee' ? `<button class="btn sm red" data-act="prop" data-v="acceptee" data-l="${p._l}">${ic('ok')}Accepter</button><button class="btn sm" data-act="prop" data-v="refusee" data-l="${p._l}">${ic('no')}Refuser</button>` : ''}</div></div>`;
   const actives = D.lecons.filter(l => ['active', 'proposee'].includes(l.statut)), anciennes = D.lecons.filter(l => !['active', 'proposee'].includes(l.statut));
-  const TYPES = {bilan: 'Bilan', 'lecon+': 'Leçon ajoutée', 'lecon-': 'Leçon retirée', tons: 'Mélange des tons', duree: 'Durée visée', code: 'Moteur 3D'};
+  const TYPES = {bilan: 'Bilan', 'lecon+': 'Leçon ajoutée', 'lecon-': 'Leçon retirée', tons: 'Mélange des tons', duree: 'Durée visée', code: 'Moteur 3D', design: 'Style'};
   return shell(`
   <div class="live">
     <section class="panel"><div class="mute" style="font-size:13px">${dernier ? 'Dernier bilan : ' + esc(String(dernier[0])) : 'Aucun bilan pour l\'instant'}</div>
@@ -556,6 +557,7 @@ function vueAgent() {
       <p class="mute" style="font-size:13px">${mures >= mini ? `${mures} vidéos publiées depuis 7 jours et plus : l'agent apprend.` : `${mures} / ${mini} vidéos publiées depuis 7 jours et plus : l'agent observe, il tirera ses premières leçons à ${mini}.`}</p></section>
     <section class="panel cmds"><h3>Agent</h3>
       <button class="btn red" data-act="cmd" data-c="bilan">${ic('refresh')}Faire le bilan maintenant</button>
+      <button class="btn" data-act="cmd" data-c="design" title="1 à 2 h : le critique note le style, Claude corrige le moteur, un changement n'est gardé que si la note monte">${ic('refresh')}Améliorer le style (cette nuit)</button>
       <div><div class="mute" style="font-size:13px">Mélange des chutes</div><div class="bars">${Object.entries(tons).map(([k, v]) => `<i style="width:${v}%;background:${COUL[k] || 'var(--mute)'}"></i>`).join('')}</div>
       <div class="mute" style="font-size:13px">${Object.entries(tons).map(([k, v]) => `${esc(k)} ${nf(v)} %`).join(' · ')} · durée visée ${esc(reg('duree_cible') || 75)} s</div></div>
       <p class="mute" style="font-size:13px;margin:0">Leçons ${String(reg('agent_auto')) === 'false' ? 'validées par toi' : 'appliquées seules'}, exploration ${Math.round(num(reg('agent_exploration') || 0.2) * 100)} % : réglable dans Réglages.</p></section>
@@ -613,7 +615,7 @@ document.addEventListener('click', async e => {
   }
   if (act === 'cmd') {
     const c = b.dataset.c, l = D.pilotage.commande?._l; if (!l) return toast('Onglet Pilotage introuvable : lance run.py --init-sheet');
-    return agir(async () => { await api.commande(c, l); if (!api.demo) D.pilotage.commande.v = c }, {lancer: 'Production demandée', arreter: 'Arrêt demandé', stats: 'Mise à jour demandée', bilan: 'Bilan demandé'}[c]);
+    return agir(async () => { await api.commande(c, l); if (!api.demo) D.pilotage.commande.v = c }, {lancer: 'Production demandée', arreter: 'Arrêt demandé', stats: 'Mise à jour demandée', bilan: 'Bilan demandé', design: 'Boucle de style demandée'}[c]);
   }
   if (act === 'deco') { store.set('cfg', {}); store.set('token', null); location.hash = ''; location.reload() }
   if (act === 'demo') return lancerDemo();
